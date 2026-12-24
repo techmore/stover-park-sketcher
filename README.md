@@ -10,7 +10,8 @@ Open `index.html` by double-clicking it, or serve this folder with any static ho
 A Pages site is public by default, even from most private repositories. This one shows the street address, parcel lines and any floor plan in `plan.json`. The owner's name is not in any file.
 
 ## Where the data comes from
-- Parcel lines: Bucks County GIS. Building outlines: Esri / Bucks County.
+- Parcel lines: Bucks County GIS. Roof outlines: Esri / Bucks County.
+- Rooms (`rooms.js`): ranch outer walls from the county assessor card, with the two dividing walls estimated. Barn main floor from the owner's measurements and printed layout.
 - Photos: PEMA 2021-23 (6 inch pixels) and DVRPC / Nearmap 2025 (1 foot pixels), served by PASDA.
 - Tree, building and ground heights: USGS lidar, 2015.
 - Roads, trails, parking: © OpenStreetMap contributors (ODbL).
