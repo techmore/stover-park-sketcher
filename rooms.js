@@ -35,9 +35,9 @@ const ops=[],op=(wall,k,w,pos,flip=0)=>ops.push({id:'o'+ops.length,wall,k,w,pos:
 // w0 parking side, w1 end toward the ranch, w2 back, w3 far end
 const u=x=>px(x,600)[0]-.75,v=y=>px(1325,y)[1]-2.25,vl=y=>px(475,y)[1]-2.25;
 op('w0','window',6,u(640));op('w0','window',2.8,u(1063));op('w2','window',6.4,37-u(645));
-op('w1','door',3,v(465),0);op('w1','door',3,v(398),1);op('w1','window',2.2,v(625));
+op('w1','door',3,22.3,0);ops.push({id:'o4'});op('w1','window',2.2,v(625));
 op('w3','slider',10,29.5-vl(790));op('w3','window',5,29.5-vl(408));
-op('b-top','door',2.6,(1217-1183)/23.3);op('b-mid','door',2,(1217-1183)/23.3);
+op('b-top','door',2.6,(1217-1183)/23.3);op('b-mid','door',2,(1217-1183)/23.3);ops.splice(ops.findIndex(o=>o.id==='o4'),1);
 // ranch: open area and bathroom at the left end, bedrooms and galley kitchen in the middle, church room on the right
 const RW=[['r-liv',31.75,2.25,31.75,22.75],['r-bed',11,11.25,31.75,11.25],['r-bedL',11,2.25,11,11.25],['r-bedM',21.4,2.25,21.4,11.25],['r-kit',11,14.25,31.75,14.25],['r-kitL',11,14.25,11,22.75],['r-clo',14,14.25,14,22.75],['r-bath',.75,16,11,16]].map(([i,a,b,c,d])=>({id:i,a:[a,b],b:[c,d],t:.375}));
 const RO=[['r0','window',2.5,13],['r0','window',2.5,25.75],['r2','window',3.5,18.5],['r4','window',6,10.2],['r4','door',3,16.7,1],['r6','window',2,3.3],['r6','window',2.7,10.3],['r6','window',3.5,23.3],['r7','door',3,10,0],['r7','window',6,16.2],
@@ -70,7 +70,9 @@ const swapCafe=p=>{const f=p.floors[0],own=x=>!String(x.id||'').startsWith('fk')
 if(p.hk){f.items=[...f.items.filter(own),...p.hk];f.walls=f.walls.filter(own);f.ops=f.ops.filter(own);f.names=[...f.names.filter(n=>!n.fk),...(p.hn||[])];delete p.hk;delete p.hn;return p}
 const zone=(x,y)=>{const[u,v]=uv(x,y);return u>.5&&v>2&&v<32&&(u<31.2||u<33&&v>21&&v<27)},out=i=>!/Stairs|Stove|Deck/.test(i.k)&&zone(i.x,i.y),c=cafe();
 p.hk=f.items.filter(out);p.hn=f.names.filter(n=>zone(...n.p));f.items=[...f.items.filter(i=>!out(i)),...c.F];f.names=[...f.names.filter(n=>!zone(...n.p)),...c.N];f.walls.push(...c.W);f.ops.push(...c.O);return p};
-window.ROOMS={swapCafe,fillRanch,barnOut,ranchOut,barnC,ranchC,floors:()=>JSON.parse(JSON.stringify([
+// the barn entrance facing the ranch is one door; older plans had it drawn as a pair
+const oneDoor=f=>{const a=f.ops.find(o=>o.id==='o3'),b=f.ops.find(o=>o.id==='o4');if(a&&b&&a.wall==='w1'&&b.wall==='w1'&&a.pos===20.852&&b.pos===23.752&&a.w===3&&b.w===3){a.pos=22.3;f.ops=f.ops.filter(o=>o!==b)}return f};
+window.ROOMS={oneDoor,solar:{x:at(23.5,9.6)[0],y:at(23.5,9.6)[1],rot:r3(ROT)},swapCafe,fillRanch,barnOut,ranchOut,barnC,ranchC,floors:()=>JSON.parse(JSON.stringify([
 {n:'Main',walls,ops,items:I,names:[...RN,nm(860,640,'Living, dining, kitchen'),nm(1250,640,'Bathroom'),nm(1230,850,'Utility'),nm(1290,310,'Closet')]},
 {n:'Upper',walls:loop(barnC,'w'),ops:[],items:[],names:[{p:at(19,17),name:'Barn apartment'}]},{n:'Basement',walls:[],ops:[],items:[],names:[]}]))};
 }
