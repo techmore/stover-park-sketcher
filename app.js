@@ -39,7 +39,7 @@ const fresh=()=>{const sp=SUN.spots[0];return ROOMS.swapCafe({v:1,gap:1,yv:1,sv:
 yard:[{id:'gh',k:'Greenhouse',n:'Greenhouse',x:sp.x,y:sp.y,w:16.24,d:6.23,h:6.56,rot:sp.rot},...[10,20,30].map((x,i)=>({id:'bed'+i,k:'Raised bed',n:'Garden bed '+(i+1),x,y:47,w:8,d:4,h:1.2,rot:90})),...YURTS(),SOLAR()],crops:{}})};
 let plan,ups=[],downs=[],fl=0,mode='yard',tool='sel',sel=null,bld=0,season='summer',zone=null,lot='bridge',how='walk',chain=null,typed='',hov=null,meas=[],dims=true,sunOn=false,imgK='2021',nudge=[0,0],drag=null;
 try{plan=JSON.parse(localStorage.getItem('stover-plan'))}catch{}
-const stored=!!plan;const okPlan=p=>p&&p.v===1&&Array.isArray(p.floors)&&p.floors.length>0&&Array.isArray(p.yard);if(!okPlan(plan))plan=fresh();else if(!plan.gap){moveUp(plan)}plan.gap=1;plan.crops??={};if(!plan.fp)getRooms(plan);else if(plan.fp===1)ROOMS.fillRanch(plan);moveBack(plan);noWalks(plan);plan.floors[0]=ROOMS.oneDoor(plan.floors[0]);
+const stored=!!plan;const okPlan=p=>p&&p.v===1&&Array.isArray(p.floors)&&p.floors.length>0&&Array.isArray(p.yard);if(!okPlan(plan))plan=fresh();else if(!plan.gap){moveUp(plan)}plan.gap=1;plan.crops??={};if(!plan.fp)getRooms(plan);else if(plan.fp===1)ROOMS.fillRanch(plan);moveBack(plan);noWalks(plan);ROOMS.openKitchen(plan);plan.floors[0]=ROOMS.oneDoor(plan.floors[0]);
 const store=()=>{try{localStorage.setItem('stover-plan',JSON.stringify(plan))}catch{hint('Could not save in this browser. Use Save plan.')}};
 const mark=()=>{ups.push(JSON.stringify(plan));if(ups.length>150)ups.shift();downs=[]};
 const tidy=()=>plan.floors.forEach(f=>f.ops.forEach(o=>{const w=f.walls.find(w=>w.id===o.wall);if(!w)return;const L=dist(w.a,w.b);o.w=Math.min(o.w,L);o.pos=Math.max(o.w/2,Math.min(L-o.w/2,o.pos))}));
