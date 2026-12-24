@@ -1,0 +1,21 @@
+# Stover Park sketcher
+
+Open `index.html` by double-clicking it, or serve this folder with any static host. There is nothing to build.
+
+## Put it on GitHub Pages
+1. Push the contents of this folder to a repository.
+2. In the repository, open Settings, then Pages, and publish from the main branch, root folder.
+3. To publish your own drawing, press Save plan and commit the file here as `plan.json`. Visitors without a saved drawing start from it.
+
+A Pages site is public by default, even from most private repositories. This one shows the street address, parcel lines and any floor plan in `plan.json`. The owner's name is not in any file.
+
+## Where the data comes from
+- Parcel lines: Bucks County GIS. Building outlines: Esri / Bucks County.
+- Photos: PEMA 2021-23 (6 inch pixels) and DVRPC / Nearmap 2025 (1 foot pixels), served by PASDA.
+- Tree, building and ground heights: USGS lidar, 2015.
+- Roads, trails, parking: © OpenStreetMap contributors (ODbL).
+
+## How sun hours were worked out
+Rays were traced every 15 minutes from 4 ft above the ground, through lidar heights on a 2 ft grid out to 330 ft. Sun below 5 degrees is ignored. A bare tree crown is assumed to pass about 55% of direct sun from fall to early spring, 20% in May and 15% in June. Clear skies are assumed.
+
+This is a planning sketch, not a survey.
