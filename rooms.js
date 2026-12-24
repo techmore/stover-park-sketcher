@@ -53,19 +53,24 @@ const cp=v=>JSON.parse(JSON.stringify(v)),near=p=>p[0]>-1&&p[0]<57&&p[1]>-1&&p[1
 const fillRanch=p=>{const f=p.floors[0],mine=f.walls.filter(w=>near(w.a)),old=[...loop(ranchC,'r'),{id:'r-kit',a:[11,2.25],b:[11,22.75],t:.375},{id:'r-liv',a:[31.75,2.25],b:[31.75,22.75],t:.375}],nn=f.names.filter(n=>near(n.p)).map(n=>n.name).join();
 if(JSON.stringify(mine)===JSON.stringify(old)&&!f.ops.some(o=>mine.some(w=>w.id===o.wall))&&!f.items.some(i=>near([i.x,i.y]))&&nn==='Kitchen,Bedrooms and bath,Living and dining'){f.walls=[...f.walls.filter(w=>w.id!=='r-kit'&&w.id!=='r-liv'),...cp(RW)];f.ops.push(...cp(RO));f.items.push(...cp(RI));f.names=[...f.names.filter(n=>!near(n.p)),...cp(RN)]}p.fp=2;return p};
 const nm=(x,y,name)=>({p:at(...px(x,y)),name});
-// Food-service kitchen option for the barn. Swaps the home kitchen out and keeps it in p.hk so it can be swapped back.
-const kit=()=>{const F=[],a=(k,n,u,v,w,d,h,rot=0)=>{const q=at(u,v);F.push({id:'fk'+F.length,k,n,x:q[0],y:q[1],w,d,h,rot:r3(ROT+rot)})};
-a('Vent hood','Vent hood above',29.05,8.6,7,3.9,.05,90);a('3-bay sink','3-bay sink',23.4,3.8,8,2.3,3);a('Mop sink','Mop sink',29.9,3.7,2,2,1.2);
-a('Range','Range',29.75,10.2,3,2.6,3,90);a('Counter','Griddle',29.75,7.2,2.5,2.4,3,90);a('Hand sink','Hand sink',30.3,13.4,1.4,1.3,3,90);a('Hand sink','Hand sink',18.2,3.6,1.4,1.3,3);
-a('Fridge','Reach-in',18.7,6.6,2.5,2.7,6.5,90);a('Fridge','Freezer',18.7,9.3,2.5,2.7,6.5,90);a('Prep sink','Prep sink',24.2,14.6,4,2,3);a('Island','Prep table',24.2,10,5,2.5,3,90);
-const L=walls.find(w=>w.id==='b-long'),A=uv(...L.a),B=uv(...L.b),e=A[0]+(B[0]-A[0])*(16-A[1])/(B[1]-A[1]);
-const W=[['fk-w',17,2.25,17,16],['fk-n',17,16,e,16]].map(([i,x,y,X,Y])=>({id:i,a:at(x,y),b:at(X,Y),t:.375})),O=[{id:'fk-d',wall:'fk-w',k:'door',w:3,pos:11.3,flip:0},{id:'fk-s',wall:'fk-n',k:'window',w:4,pos:11.2,flip:0}];return{F,W,O}};
+// Bookstore café for the barn. Stairs, bathroom, utility, stove and plumbing wall stay put; the home layout waits in p.hk / p.hn.
 const uv=(x,y)=>{const o=at(0,0),e=at(1,0),f=at(0,1),X=x-o[0],Y=y-o[1];return[X*(e[0]-o[0])+Y*(e[1]-o[1]),X*(f[0]-o[0])+Y*(f[1]-o[1])]};
-const swapKitchen=p=>{const f=p.floors[0],own=x=>!x.id||!String(x.id).startsWith('fk');
-if(p.hk){f.items=[...f.items.filter(own),...p.hk];f.walls=f.walls.filter(own);f.ops=f.ops.filter(own);f.names=f.names.filter(n=>!n.fk);delete p.hk;return}
-const out=i=>{const[u,v]=uv(i.x,i.y);return u>14&&u<31.2&&v>2.4&&v<16.2||i.k==='Fridge'&&u>14&&u<31.2&&v>2&&v<21},k=kit();p.hk=f.items.filter(out);
-f.items=[...f.items.filter(i=>!out(i)),...k.F];f.walls.push(...k.W);f.ops.push(...k.O);f.names.push({p:at(21.6,13),name:'Food-service kitchen',at:1,fk:1},{p:at(13.5,17.5),name:'Living and dining',at:1,fk:1})};
-window.ROOMS={swapKitchen,fillRanch,barnOut,ranchOut,barnC,ranchC,floors:()=>JSON.parse(JSON.stringify([
+const cafe=()=>{const F=[],a=(k,n,u,v,w,d,h,rot=0)=>{const q=at(u,v);F.push({id:'fk'+F.length,k,n,x:q[0],y:q[1],w,d,h,rot:r3(ROT+rot)})};
+a('3-bay sink','3-bay sink',24.6,3.8,8,2.3,3);a('Mop sink','Mop sink',29.9,3.7,2,2,1.2);a('Range','Oven',29.75,6.6,3,2.6,5,90);a('Hand sink','Hand sink',30.4,9,1.4,1.3,3,90);
+a('Fridge','Reach-in',21.7,6.6,2.5,2.7,6.5,90);a('Island','Prep table',24.7,11,5,2.3,3);
+a('Counter','Espresso bar',23.8,13.8,7,2,3.5);a('Hand sink','Hand sink',30.4,14.6,1.4,1.3,3,90);a('Coffee counter','Coffee counter',25,18.8,5.6,2.2,3.5);a('Pastry case','Pastry case',20.2,18.8,3.9,2.2,4.2);
+for(const[u,v]of[[8,5],[14,5],[7.5,11],[13,11],[17,8]]){a('Café table','Café table',u,v,2.5,2.5,2.5);for(const s of[-1,1])a('Chair','Chair',u+2*s,v,1.5,1.5,2.8)}
+a('Rug','Rug',6.4,24.5,8,7,.05);a('Coffee table','Low table',6.4,24.5,3,2,1.4);for(const[u,v]of[[3.4,26.3],[3.4,22.7],[9.4,26.3],[9.4,22.7]])a('Armchair','Armchair',u,v,2.7,2.7,2.7);
+for(const u of[12.8,16,19.2])a('Bookcase','Books',u,30.9,3,1.1,7);for(const v of[16.6,19.7])a('Bookcase','Books',1.6,v,3,1.1,7,90);for(const u of[13.2,18.6])a('Bookshelf','Books',u,24.4,6,2,5,90);
+a('Bookshelf','New books',26.5,23.7,4,2.4,2.6);
+const L=walls.find(w=>w.id==='b-long'),A=uv(...L.a),B=uv(...L.b),e=A[0]+(B[0]-A[0])*(12.5-A[1])/(B[1]-A[1]);
+const W=[['fk-w',20,2.25,20,12.5],['fk-n',20,12.5,e,12.5]].map(([i,x,y,X,Y])=>({id:i,a:at(x,y),b:at(X,Y),t:.375}));
+return{F,W,O:[{id:'fk-d',wall:'fk-n',k:'door',w:2.8,pos:9,flip:2}],N:[[22.9,8.7,'Kitchen'],[15.8,15.6,'Bookstore café']].map(([u,v,name])=>({p:at(u,v),name,at:1,fk:1}))}};
+const swapCafe=p=>{const f=p.floors[0],own=x=>!String(x.id||'').startsWith('fk');
+if(p.hk){f.items=[...f.items.filter(own),...p.hk];f.walls=f.walls.filter(own);f.ops=f.ops.filter(own);f.names=[...f.names.filter(n=>!n.fk),...(p.hn||[])];delete p.hk;delete p.hn;return p}
+const zone=(x,y)=>{const[u,v]=uv(x,y);return u>.5&&v>2&&v<32&&(u<31.2||u<33&&v>21&&v<27)},out=i=>!/Stairs|Stove|Deck/.test(i.k)&&zone(i.x,i.y),c=cafe();
+p.hk=f.items.filter(out);p.hn=f.names.filter(n=>zone(...n.p));f.items=[...f.items.filter(i=>!out(i)),...c.F];f.names=[...f.names.filter(n=>!zone(...n.p)),...c.N];f.walls.push(...c.W);f.ops.push(...c.O);return p};
+window.ROOMS={swapCafe,fillRanch,barnOut,ranchOut,barnC,ranchC,floors:()=>JSON.parse(JSON.stringify([
 {n:'Main',walls,ops,items:I,names:[...RN,nm(860,640,'Living, dining, kitchen'),nm(1250,640,'Bathroom'),nm(1230,850,'Utility'),nm(1290,310,'Closet')]},
 {n:'Upper',walls:loop(barnC,'w'),ops:[],items:[],names:[{p:at(19,17),name:'Barn apartment'}]},{n:'Basement',walls:[],ops:[],items:[],names:[]}]))};
 }
