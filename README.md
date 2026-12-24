@@ -15,7 +15,7 @@ A Pages site is public by default, even from most private repositories. This one
 - Photos: PEMA 2021-23 (6 inch pixels) and DVRPC / Nearmap 2025 (1 foot pixels), served by PASDA.
 - Tree, building, shed and ground heights: USGS lidar, 2015.
 - Flood zone near the creek: FEMA National Flood Hazard Layer.
-- New drive, parking and shed locations: the owner's marked-up photo.
+- New path and shed locations: the owner's marked-up photo.
 - Roads, trails, parking: © OpenStreetMap contributors (ODbL).
 
 ## How sun hours were worked out
