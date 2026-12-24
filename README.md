@@ -13,11 +13,17 @@ A Pages site is public by default, even from most private repositories. This one
 - Parcel lines: Bucks County GIS. Roof outlines: Esri / Bucks County.
 - Rooms (`rooms.js`): ranch outer walls from the county assessor card, with the rooms inside estimated from photos and the owner's description. Barn main floor from the owner's measurements and printed layout.
 - Photos: PEMA 2021-23 (6 inch pixels) and DVRPC / Nearmap 2025 (1 foot pixels), served by PASDA.
-- Tree, building and ground heights: USGS lidar, 2015.
+- Tree, building, shed and ground heights: USGS lidar, 2015.
+- Flood zone near the creek: FEMA National Flood Hazard Layer.
+- New drive, parking and shed locations: the owner's marked-up photo.
 - Roads, trails, parking: © OpenStreetMap contributors (ODbL).
 
 ## How sun hours were worked out
 Rays were traced every 15 minutes from 4 ft above the ground, through lidar heights on a 2 ft grid out to 330 ft. Sun below 5 degrees is ignored. A bare tree crown is assumed to pass about 55% of direct sun from fall to early spring, 20% in May and 15% in June. Clear skies are assumed.
 
+A second calculation from the raw lidar points came out 0.4 to 0.9 hours a day higher at the greenhouse. Nothing has been measured on site.
+
+## How solar output was estimated
+NREL PVWatts gives about 1,319 kWh a year per kW for an unshaded south-facing 30° mount here. That is cut by the share of sun the 2015 trees and buildings block, for about 6 kW of panels.
+
 This is a planning sketch, not a survey.
-- Flood zone near the creek: FEMA National Flood Hazard Layer.
