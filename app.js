@@ -114,7 +114,8 @@ const plants=(z,c)=>{const n=CROPS[c].per;if(!n)return[];const a=Math.ceil(Math.
 const cells=i=>{const c=Math.max(1,Math.round(i.w/3.72)),r=Math.max(1,Math.round(i.d/5.3)),o=[];for(let a=0;a<c;a++)for(let b=0;b<r;b++)o.push([[a,b],[a+1,b],[a+1,b+1],[a,b+1]].map(([x,y])=>[-i.w/2+x*i.w/c,-i.d/2+y*i.d/r]));return o};
 const sym=(i,on)=>{const P=corners(i),gh=i.k==='Greenhouse',round=/tree|barrel|Fire |heater|tank|Yurt|Café table/.test(i.k),yard=plan.yard.includes(i);
 if(gh){poly(P,V.s>9?'#efe9dc':'#dff1f3cc',on?'#b8321a':'#2b5f68',on?3:2);if(V.s>9){for(const s of[-1,1])poly([[-i.w/2+.3,s*(i.d/2-2.15)],[-i.w/2+14.3,s*(i.d/2-2.15)],[-i.w/2+14.3,s*(i.d/2-.15)],[-i.w/2+.3,s*(i.d/2-.15)]].map(p=>loc(i,...p)),'#5b4431','#3a2a1c',1);
-zonesOf(i).forEach(z=>{const c=cropAt(i,z);plants(z,c).forEach(p=>poly(circ(...loc(i,p[0],p[1]),p[2],V.s*p[2]>5?14:7),CROPS[c].c,'#0004',.6));if(zone&&zone.s===z.s&&zone.k===z.k)poly([[-1,-1],[1,-1],[1,1],[-1,1]].map(d=>loc(i,z.x+d[0],z.y+d[1])),null,'#fff',3)});
+if(V.p>.95&&V.s>14){faces=[];GH3D(i,ghTools(i,true));faces.sort((a,b)=>b.d-a.d).forEach(f=>f.f())}
+zonesOf(i).forEach(z=>{const c=cropAt(i,z);if(V.p>.95&&V.s<=14)plants(z,c).forEach(p=>poly(circ(...loc(i,p[0],p[1]),p[2],V.s*p[2]>5?14:7),CROPS[c].c,'#0004',.6));if(zone&&zone.s===z.s&&zone.k===z.k)poly([[-1,-1],[1,-1],[1,1],[-1,1]].map(d=>loc(i,z.x+d[0],z.y+d[1])),null,'#fff',3)});
 for(const s of[-1,1])poly(circ(...loc(i,i.w/2-.95,s*(i.d/2-1.1)),.8),'#3f6f8f','#1d3a4c',1);
 poly([loc(i,-i.w/2,-1.1),loc(i,-i.w/2,1.1)],null,'#fff',5,false);if(V.p>.9&&V.s>28)zonesOf(i).forEach(z=>text(CROPS[cropAt(i,z)].n.split(' ')[0],loc(i,z.x,z.y),{f:12,b:1,c:'#fff',halo:'#1c1a17cc'}))}}
 else if(round)poly(circ(i.x,i.y,i.w/2,24),(COL[i.k]||'#d8d2c6')+(i.k==='Fruit tree'?'bb':''),on?'#b8321a':'#0007',on?3:1.2);
@@ -126,6 +127,10 @@ if(i.k==='Raised bed'||i.k==='Garden plot')for(let x=-i.w/2+.8;x<i.w/2;x+=1.3)fo
 if(V.s*Math.min(i.w,i.d)>(yard?26:18)&&V.p>.9&&!(gh&&V.s>9)){g.font='500 12px "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif';const X=P.map(p=>w2s(...p)[0]);if(yard||g.measureText(i.n).width<Math.max(...X)-Math.min(...X)-2)text(i.n,[i.x,i.y],{f:12,nc:yard?0:1})}};
 /* solids for 3D */
 let faces=[];const face=(P,fill,st)=>{const c=Math.cos(V.rot),s=Math.sin(V.rot),q=Math.sqrt(1-V.p*V.p);let d=0;P.forEach(p=>d+=((p[0]-V.x)*s+(p[1]-V.y)*c)*q-(p[2]||0)*V.p);faces.push({d:d/P.length,f:()=>poly(P,fill,st,.8)})};
+const depth=p=>((p[0]-V.x)*Math.sin(V.rot)+(p[1]-V.y)*Math.cos(V.rot))*Math.sqrt(1-V.p*V.p)-(p[2]||0)*V.p;
+const rod=(a,b,col,w)=>faces.push({d:(depth(a)+depth(b))/2-.02,f:()=>{g.lineCap='round';poly([a,b],null,col,Math.max(.6,w*V.s),false);g.lineCap='butt'}});
+const ball=(p,r,col)=>faces.push({d:depth(p)-r,f:()=>{const[x,y]=w2s(...p),k=r*V.s;g.beginPath();g.arc(x,y,Math.max(.8,k),0,7);g.fillStyle=col;g.fill();if(k>2.5){g.beginPath();g.arc(x-k*.3,y-k*.35,k*.32,0,7);g.fillStyle='#ffffff99';g.fill()}}});
+const ghTools=(i,top)=>({face,floor:(P,c,st)=>{face(P,c,st);faces[faces.length-1].d+=1e4},bar:rod,ball,loc,shade,s:V.s,top,zones:zonesOf(i),crop:z=>cropAt(i,z),plants});
 const shade=(hex,k)=>{const n=parseInt(hex.slice(1,7),16),f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
 const box=(P,z0,z1,col,alpha,flat)=>{const n=P.length,cc=area(P)>0?P:[...P].reverse();cc.forEach((a,i)=>{const b=cc[(i+1)%n],an=Math.atan2(b[0]-a[0],-(b[1]-a[1])),k=.72+.2*Math.cos(an-2.2);const q=alpha||shade(col,k);if(!flat||i!==1&&i!==3)face([[...a,z0],[...b,z0],[...b,z1],[...a,z1]],q,flat?q:alpha?'#2b5f6888':'#0003')});face(cc.map(p=>[...p,z1]),alpha||col,flat?col:alpha?'#2b5f6888':'#0003')};
 const gable=(P,e,r,wall,roof,al)=>{box(P,0,e,wall,al);const m1=[...add(P[0],[P[3][0]-P[0][0],P[3][1]-P[0][1]],.5),r],m2=[...add(P[1],[P[2][0]-P[1][0],P[2][1]-P[1][1]],.5),r],z=p=>[...p,e],st=al?'#2b5f68aa':'#0004';face([z(P[0]),z(P[1]),m2,m1],al||roof,st);face([z(P[3]),z(P[2]),m2,m1],al||shade(roof,.8),st);face([z(P[0]),z(P[3]),m1],al||shade(wall,.85),st);face([z(P[1]),z(P[2]),m2],al||shade(wall,.75),st)};
@@ -136,7 +141,8 @@ for(const o of ops){const a=Math.max(x,o.pos-o.w/2),b=Math.min(L,o.pos+o.w/2);se
 F().items.forEach(i=>{if(i.k==='Stairs'&&i.d>6)for(let k=0;k<12;k++)box([[-1,k],[1,k],[1,k+1],[-1,k+1]].map(([a,b])=>loc(i,a*i.w/2,-i.d/2+b*i.d/12)),0,(k+1)*.66,'#cdbfa6');else if(i.k==='Cross'){const b=(w,z0,z1)=>box([[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,c])=>loc(i,a*w/2,c*.15)),z0,z1,COL.Cross);b(.35,0,i.h);b(i.w,i.h*.7,i.h*.7+.35)}
 else box(corners(i),0,i.h||2.5,COL[i.k]||'#cdbfa6')})}
 else if(mode!=='gh'){const h=GEO.house,M='#a89f8f',RF='#5f7168';gable([[0,1],[31.5,1],[31.5,24],[0,24]],8,12,M,RF);gable([[31.5,0],[56,0],[56,27],[31.5,27]],8,13,M,RF);gable(ROOMS.barnOut,18,28,'#b3a78f','#8a948a');box([GEO.barn[0],GEO.barn[3],...[[2,.02],[1,.02]].map(([i])=>ROOMS.barnOut[i])],8,8.6,'#a98a68')}
-for(const i of plan.yard){if(i.k==='Greenhouse'){if(V.s>5)zonesOf(i).forEach(z=>{const c=cropAt(i,z),C=CROPS[c];box([[-1,-1],[1,-1],[1,1],[-1,1]].map(d=>loc(i,z.x+d[0],z.y+d[1])),0,1,'#6b4f35');plants(z,c).forEach(p=>{const q=loc(i,p[0],p[1]),hh=Math.min(C.h,i.h-2.8);if(hh<1.5){for(let k=0;k<3;k++)face(circ(q[0],q[1],p[2]*(1-.28*k),8).map(v=>[...v,1+hh*(.4+.3*k)]),shade(C.c,.75+.15*k))}else{const n=Math.round(hh*4);for(let k=1;k<=n;k++){face(circ(q[0],q[1],p[2]*.95*(k>n-2?.6:1),9).map(v=>[...v,1+hh*k/n]),shade('#5d8f3e',.6+.45*k/n));if(k%3===1&&k>2&&!/kale|chard|peas/.test(c))for(let m=0;m<3;m++)face(circ(q[0]+p[2]*.95*Math.cos(k+m*2.1),q[1]+p[2]*.95*Math.sin(k+m*2.1),.13,7).map(v=>[...v,1.06+hh*k/n]),C.c)}}})});gable(corners(i),i.h-1.6,i.h,'#ffffff','#ffffff','#cfeef31c')}
+for(const i of plan.yard){if(i.k==='Greenhouse')GH3D(i,ghTools(i));
+else if(mode==='gh')continue;
 else if(i.k==='Solar panels'){const roof=inside([i.x,i.y],ROOMS.barnOut),a=ROOMS.barnOut[0],b=ROOMS.barnOut[3],L=dist(a,b),n=[(b[0]-a[0])/L,(b[1]-a[1])/L],up=loc(i,0,1),e=[up[0]-i.x,up[1]-i.y],z=p=>{const v=(p[0]-a[0])*n[0]+(p[1]-a[1])*n[1];return 18.4+10*(1-Math.abs(v/L*2-1))},q=Math.sqrt(1-V.p*V.p),low=((i.x-a[0])*n[0]+(i.y-a[1])*n[1])<L/2?1:-1,T=roof?.588:.52,m=roof?[n[0]*low,n[1]*low]:e,see=q*(Math.sin(V.rot)*m[0]+Math.cos(V.rot)*m[1])*Math.sin(T)+V.p*Math.cos(T)>0;
 if(see||!roof)cells(i).forEach(c=>{face(c.map(([x,y])=>{const p=loc(i,x,y);return[...p,roof?z(p):1.5+(y+i.d/2)*.58]}),see?'#1f3355':'#8d8d8d','#9fb4d6');if(roof)faces[faces.length-1].d-=12})}
 else if(i.k==='Shed')gable(corners(i),i.h*.72,i.h,i.id==='shedc'?'#b9b6af':'#9b7f5c',i.id==='shedc'?'#a9adb0':'#6f6a60');
@@ -161,7 +167,7 @@ if(s>.2&&!hs)poly(GEO.parcel,null,'#ffe14d',2);
 if(!hs&&s>1){const nw=ROAD();poly(LOT,'#8d8d8d88');poly(nw,'#8d8d8daa');g.setLineDash([6,4]);poly(LOT,null,'#ff9d5c',1.6);poly(nw,null,'#ff9d5c',1.6);g.setLineDash([]);if(s>2.2&&V.p>.9){text('New parking',[-52,75],{f:12});text('New drive',[-86,18],{f:12})}poly(SUN.pad,'#8d8d8d55','#ffffffaa',1.2);if(s>2.6&&V.p>.9)text('Existing parking',mid(SUN.pad),{f:12})}
 const flat=V.p>.9;if(!hs)BLD.forEach(b=>{poly(b.P,s>1?'#f3f0eacc':'#fff9','#1c1a17',1.5);if(s>2&&flat&&s<9)text(b.n,add(mid(b.P),[0,s<4?0:2]),{b:1})});
 else BLD.forEach((b,i)=>poly(b.P,'#ffffff','#9b8f7c',1));
-if(!hs)plan.yard.forEach(i=>sym(i,sel&&sel.id===i.id));
+if(!hs)plan.yard.forEach(i=>(mode!=='gh'||i.k==='Greenhouse')&&sym(i,sel&&sel.id===i.id));
 if(hs||s>9){if(fl!==0&&hs)plan.floors[0].walls.forEach(w=>poly([w.a,w.b],null,'#0002',w.t*s,false));
 if(hs)rooms().forEach((r,i)=>{poly(r.P,sel&&sel.t==='room'&&inside(sel.p,r.P)?'#ffe9c7':'#fbf6ea')});
 F().items.forEach(i=>sym(i,sel&&sel.id===i.id));g.lineCap='square';F().walls.forEach(w=>poly([w.a,w.b],null,sel&&sel.id===w.id?'#b8321a':'#2a2723',Math.max(2,w.t*s),false));g.lineCap='butt';
