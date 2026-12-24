@@ -45,8 +45,10 @@ const RO=[['r0','window',2.5,13],['r0','window',2.5,25.75],['r2','window',3.5,18
 const RI=[['Queen bed',14.2,6.2,5,6.7,2],['Queen bed',28.7,6.2,5,6.7,2],
 ['Counter',24.5,21.4,13.5,2.1,3],['Kitchen sink',28.4,21.4,2.75,2,3.05],['Range',30.4,18.9,2.5,2.2,3,90],['Fridge',15.9,21.4,2.8,2.5,5.6],
 ['Bathtub',2.4,19.4,5,2.6,1.8,90],['Vanity',5.4,17.2,2.5,1.8,2.8],['Toilet',5.2,21.2,1.6,2.4,2.5],['Washer',9.6,21.2,2.3,2.5,5.5,0,'Washer and dryer'],
-['Fireplace',54,13.5,6,2,4,90],['Sofa',36.5,6,7,3,2.7,90],['Dining table',45,20,6,3.2,2.5],['Block chimney',22.4,1,2,1.6,13]].map(([k,x,y,w,d,h,rot,n],i)=>({id:'ri'+i,k,n:n||k,x,y,w,d,h,rot:rot||0}));
-const RN=[[22.5,17,'Open kitchen'],[6,20,'Bathroom'],[19.1,5.5,'Bedroom'],[23.9,5.5,'Bedroom'],[12.5,20.6,'Closet'],[45,12,'Church room']].map(([x,y,name])=>({p:[x,y],name,at:1}));
+['Fireplace',54,13.5,6,2,4,90],// oratory: two choirs face each other across the aisle, altar under the window, fireplace left clear
+['Altar',43.5,22,5,2.5,3.2],['Cross',47.3,24.2,1.8,.5,7,0,'Crucifix'],['Lectern',48.6,20.6,2,1.6,3.8],['Choir stalls',39,12,10,2,3.2,90],['Choir stalls',48,12,10,2,3.2,90],
+...[38.7,41.1,43.5,45.9,48.3].map(x=>['Chair',x,3.6,1.6,1.6,2.8,0,'Guest seat']),['Kneeler',36,21.8,2,1.6,2.8],['Statue',53.6,23.8,1.5,1.5,5,0,'St. Benedict'],['Bookcase',34,2,3.5,1,6,0,'Prayer books'],['Block chimney',22.4,1,2,1.6,13]].map(([k,x,y,w,d,h,rot,n],i)=>({id:'ri'+i,k,n:n||k,x,y,w,d,h,rot:rot||0}));
+const RN=[[22.5,17,'Open kitchen'],[6,20,'Bathroom'],[19.1,5.5,'Bedroom'],[23.9,5.5,'Bedroom'],[12.5,20.6,'Closet'],[43.5,14.5,'Oratory']].map(([x,y,name])=>({p:[x,y],name,at:1}));
 walls.push(...RW);ops.push(...RO);I.push(...RI);
 const cp=v=>JSON.parse(JSON.stringify(v)),near=p=>p[0]>-1&&p[0]<57&&p[1]>-1&&p[1]<28;
 // plans saved with the first, three-section ranch: fill in the rooms only if nothing inside the ranch was changed
@@ -54,10 +56,10 @@ const fillRanch=p=>{const f=p.floors[0],mine=f.walls.filter(w=>near(w.a)),old=[.
 if(JSON.stringify(mine)===JSON.stringify(old)&&!f.ops.some(o=>mine.some(w=>w.id===o.wall))&&!f.items.some(i=>near([i.x,i.y]))&&nn==='Kitchen,Bedrooms and bath,Living and dining'){f.walls=[...f.walls.filter(w=>w.id!=='r-kit'&&w.id!=='r-liv'),...cp(RW)];f.ops.push(...cp(RO));f.items.push(...cp(RI));f.names=[...f.names.filter(n=>!near(n.p)),...cp(RN)]}p.fp=2;return p};
 const nm=(x,y,name)=>({p:at(...px(x,y)),name});
 // Bookstore café for the barn. Stairs, bathroom, utility, stove and plumbing wall stay put; the home layout waits in p.hk / p.hn.
-// plans saved with the ranch hallway: redraw the inside only if nothing in the ranch was changed
+// plans saved with an earlier ranch layout: redraw the inside only if nothing in the ranch was changed
 const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h};
 const ranchSig=f=>{const w=f.walls.filter(w=>near(w.a));return hash(JSON.stringify([w,f.ops.filter(o=>w.some(w=>w.id===o.wall)),f.items.filter(i=>near([i.x,i.y])),f.names.filter(n=>near(n.p))]))};
-const openKitchen=p=>{const f=p.floors[0];if(ranchSig(f)===2985761497){const inn=new Set(f.walls.filter(w=>near(w.a)).map(w=>w.id)),keep=loop(ranchC,'r');f.walls=[...cp(keep),...f.walls.filter(w=>!near(w.a)),...cp(RW)];f.ops=[...f.ops.filter(o=>!inn.has(o.wall)),...cp(RO)];f.items=[...f.items.filter(i=>!near([i.x,i.y])),...cp(RI)];f.names=[...f.names.filter(n=>!near(n.p)),...cp(RN)]}return p};
+const openKitchen=p=>{const f=p.floors[0];if([2985761497,1322021132].includes(ranchSig(f))){const inn=new Set(f.walls.filter(w=>near(w.a)).map(w=>w.id)),keep=loop(ranchC,'r');f.walls=[...cp(keep),...f.walls.filter(w=>!near(w.a)),...cp(RW)];f.ops=[...f.ops.filter(o=>!inn.has(o.wall)),...cp(RO)];f.items=[...f.items.filter(i=>!near([i.x,i.y])),...cp(RI)];f.names=[...f.names.filter(n=>!near(n.p)),...cp(RN)]}return p};
 const uv=(x,y)=>{const o=at(0,0),e=at(1,0),f=at(0,1),X=x-o[0],Y=y-o[1];return[X*(e[0]-o[0])+Y*(e[1]-o[1]),X*(f[0]-o[0])+Y*(f[1]-o[1])]};
 const cafe=()=>{const F=[],a=(k,n,u,v,w,d,h,rot=0)=>{const q=at(u,v);F.push({id:'fk'+F.length,k,n,x:q[0],y:q[1],w,d,h,rot:r3(ROT+rot)})};
 a('3-bay sink','3-bay sink',24.6,3.8,8,2.3,3);a('Mop sink','Mop sink',29.9,3.7,2,2,1.2);a('Range','Oven',29.75,6.6,3,2.6,5,90);a('Hand sink','Hand sink',30.4,9,1.4,1.3,3,90);
