@@ -18,7 +18,6 @@ const it=(k,x,y,w,d,h,rot=0,n=k)=>{let[u,v]=px(x,y);const W=rot%180?d:w,D=rot%18
 it('Rug',640,430,9.6,6.4,.05);it('Coffee table',648,436,3.9,2.6,1.4);
 it('Sofa',780,445,8.8,2.5,2.7,90);it('Sofa',675,525,6.4,2.5,2.7);
 it('Media cabinet',652,297,9.1,1.2,2);it('Cabinet',495,558,5.3,1.6,3,90);it('Cabinet',590,940,9.2,1.1,2.5);it('Cabinet',915,305,7.7,1.8,3);
-it('Stove',510,838,1.8,2.6,3);
 it('Dining table',690,748,6.5,2.9,2.5,90);
 for(const y of[700,748,797])for(const x of[645,735])it('Chair',x,y,1.5,1.5,2.8);
 it('Island',1020,765,5.8,5.8,3);for(const y of[732,788])it('Chair',935,y,1.2,1.2,2.4,0,'Stool');
@@ -55,7 +54,7 @@ const cp=v=>JSON.parse(JSON.stringify(v)),near=p=>p[0]>-1&&p[0]<57&&p[1]>-1&&p[1
 const fillRanch=p=>{const f=p.floors[0],mine=f.walls.filter(w=>near(w.a)),old=[...loop(ranchC,'r'),{id:'r-kit',a:[11,2.25],b:[11,22.75],t:.375},{id:'r-liv',a:[31.75,2.25],b:[31.75,22.75],t:.375}],nn=f.names.filter(n=>near(n.p)).map(n=>n.name).join();
 if(JSON.stringify(mine)===JSON.stringify(old)&&!f.ops.some(o=>mine.some(w=>w.id===o.wall))&&!f.items.some(i=>near([i.x,i.y]))&&nn==='Kitchen,Bedrooms and bath,Living and dining'){f.walls=[...f.walls.filter(w=>w.id!=='r-kit'&&w.id!=='r-liv'),...cp(RW)];f.ops.push(...cp(RO));f.items.push(...cp(RI));f.names=[...f.names.filter(n=>!near(n.p)),...cp(RN)]}p.fp=2;return p};
 const nm=(x,y,name)=>({p:at(...px(x,y)),name});
-// Bookstore café for the barn. Stairs, bathroom, utility, stove and plumbing wall stay put; the home layout waits in p.hk / p.hn.
+// Bookstore café for the barn. Stairs, bathroom, utility and plumbing wall stay put; the home layout waits in p.hk / p.hn.
 // plans saved with an earlier ranch layout: redraw the inside only if nothing in the ranch was changed
 const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h};
 const ranchSig=f=>{const w=f.walls.filter(w=>near(w.a));return hash(JSON.stringify([w,f.ops.filter(o=>w.some(w=>w.id===o.wall)),f.items.filter(i=>near([i.x,i.y])),f.names.filter(n=>near(n.p))]))};
@@ -74,11 +73,13 @@ const W=[['fk-w',20,2.25,20,12.5],['fk-n',20,12.5,e,12.5]].map(([i,x,y,X,Y])=>({
 return{F,W,O:[{id:'fk-d',wall:'fk-n',k:'door',w:2.8,pos:9,flip:2}],N:[[22.9,8.7,'Kitchen'],[15.8,15.6,'Bookstore café']].map(([u,v,name])=>({p:at(u,v),name,at:1,fk:1}))}};
 const swapCafe=p=>{const f=p.floors[0],own=x=>!String(x.id||'').startsWith('fk');
 if(p.hk){f.items=[...f.items.filter(own),...p.hk];f.walls=f.walls.filter(own);f.ops=f.ops.filter(own);f.names=[...f.names.filter(n=>!n.fk),...(p.hn||[])];delete p.hk;delete p.hn;return p}
-const zone=(x,y)=>{const[u,v]=uv(x,y);return u>.5&&v>2&&v<32&&(u<31.2||u<33&&v>21&&v<27)},out=i=>!/Stairs|Stove|Deck/.test(i.k)&&zone(i.x,i.y),c=cafe();
+const zone=(x,y)=>{const[u,v]=uv(x,y);return u>.5&&v>2&&v<32&&(u<31.2||u<33&&v>21&&v<27)},out=i=>!/Stairs|Deck/.test(i.k)&&zone(i.x,i.y),c=cafe();
 p.hk=f.items.filter(out);p.hn=f.names.filter(n=>zone(...n.p));f.items=[...f.items.filter(i=>!out(i)),...c.F];f.names=[...f.names.filter(n=>!zone(...n.p)),...c.N];f.walls.push(...c.W);f.ops.push(...c.O);return p};
 // the barn entrance facing the ranch is one door; older plans had it drawn as a pair
 const oneDoor=f=>{const a=f.ops.find(o=>o.id==='o3'),b=f.ops.find(o=>o.id==='o4');if(a&&b&&a.wall==='w1'&&b.wall==='w1'&&a.pos===20.852&&b.pos===23.752&&a.w===3&&b.w===3){a.pos=22.3;f.ops=f.ops.filter(o=>o!==b)}return f};
-window.ROOMS={ranchSig,openKitchen,oneDoor,solar:{x:at(23.5,9.6)[0],y:at(23.5,9.6)[1],rot:r3(ROT)},swapCafe,fillRanch,barnOut,ranchOut,barnC,ranchC,floors:()=>JSON.parse(JSON.stringify([
+// earlier versions drew a stove by the barn's sliding door that was never there
+const noStove=p=>{p.floors[0].items=p.floors[0].items.filter(i=>i.k!=='Stove');if(p.hk)p.hk=p.hk.filter(i=>i.k!=='Stove');return p};
+window.ROOMS={noStove,ranchSig,openKitchen,oneDoor,solar:{x:at(23.5,9.6)[0],y:at(23.5,9.6)[1],rot:r3(ROT)},swapCafe,fillRanch,barnOut,ranchOut,barnC,ranchC,floors:()=>JSON.parse(JSON.stringify([
 {n:'Main',walls,ops,items:I,names:[...RN,nm(860,640,'Living, dining, kitchen'),nm(1250,640,'Bathroom'),nm(1230,850,'Utility'),nm(1290,310,'Closet')]},
 {n:'Upper',walls:loop(barnC,'w'),ops:[],items:[],names:[{p:at(19,17),name:'Barn apartment'}]},{n:'Basement',walls:[],ops:[],items:[],names:[]}]))};
 }
