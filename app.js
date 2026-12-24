@@ -35,7 +35,7 @@ const oldFloors=()=>[[...shell(GEO.house),...shell(GEO.barn)],shell(GEO.barn),[]
 const getRooms=p=>{const o=oldFloors();if(p.floors.length===3&&p.floors.every((f,i)=>bare(f)===bare(o[i])))p.floors=ROOMS.floors();p.fp=2;return p};
 const fresh=()=>{const sp=SUN.spots[0];return ROOMS.swapCafe({v:1,gap:1,yv:1,fp:2,floors:ROOMS.floors(),
 yard:[...WALK(),{id:'gh',k:'Greenhouse',n:'Greenhouse',x:sp.x,y:sp.y,w:16.24,d:6.23,h:6.56,rot:sp.rot},...[10,20,30].map((x,i)=>({id:'bed'+i,k:'Raised bed',n:'Garden bed '+(i+1),x,y:47,w:8,d:4,h:1.2,rot:90})),...YURTS()],crops:{}})};
-let plan,ups=[],downs=[],fl=0,mode='yard',tool='sel',sel=null,bld=0,season='summer',zone=null,lot='main',how='walk',chain=null,typed='',hov=null,meas=[],dims=true,sunOn=false,imgK='2021',nudge=[0,0],drag=null;
+let plan,ups=[],downs=[],fl=0,mode='yard',tool='sel',sel=null,bld=0,season='summer',zone=null,lot='bridge',how='walk',chain=null,typed='',hov=null,meas=[],dims=true,sunOn=false,imgK='2021',nudge=[0,0],drag=null;
 try{plan=JSON.parse(localStorage.getItem('stover-plan'))}catch{}
 const stored=!!plan;const okPlan=p=>p&&p.v===1&&Array.isArray(p.floors)&&p.floors.length>0&&Array.isArray(p.yard);if(!okPlan(plan))plan=fresh();else if(!plan.gap){moveUp(plan)}plan.gap=1;plan.crops??={};if(!plan.fp)getRooms(plan);else if(plan.fp===1)ROOMS.fillRanch(plan);moveBack(plan);
 const store=()=>{try{localStorage.setItem('stover-plan',JSON.stringify(plan))}catch{hint('Could not save in this browser. Use Save plan.')}};
@@ -84,7 +84,7 @@ if(matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden){V=t;d
 const k=n=>{const e=Math.min(1,(n-t0)/650),q=e*e*(3-2*e);for(const a of['x','y','rot','p'])V[a]=f[a]+(t[a]-f[a])*q;V.s=f.s*(t.s/f.s)**q;draw();if(e<1)anim=requestAnimationFrame(k)};anim=requestAnimationFrame(k)};
 const fit=(P,rot,pad=.82)=>{const c=Math.cos(rot),s=Math.sin(rot),X=P.map(p=>p[0]*c-p[1]*s),Y=P.map(p=>p[0]*s+p[1]*c),a=Math.min(...X),b=Math.max(...X),d=Math.min(...Y),e=Math.max(...Y),mx=(a+b)/2,my=(d+e)/2;return{x:mx*c+my*s,y:-mx*s+my*c,rot,s:Math.min(W/(b-a),H/(e-d))*pad}};
 const setMode=(m,mv=true)=>{mode=m;tool='sel';chain=null;sel=null;meas=[];zone=null;
-if(mv)go(m==='park'?fit(GEO.lots.flatMap(l=>l.p),A):m==='yard'?fit([...GEO.house,...GEO.barn,...SUN.pad,...corners(GH()||{x:0,y:20,w:1,d:1,rot:0}),[34,54]],A,.8):m==='house'?fit(BLD[bld].P,-BLD[bld].rot,.78):fit(corners(GH()||{x:0,y:20,w:16,d:6,rot:0}),-(GH()?.rot||0)*R,.72));
+if(mv)go(m==='park'?fit([...GEO.house,...GEO.lots.filter(l=>l.k==='bridge'||l.k==='rocks'||l.k===lot).flatMap(l=>[...l.p,...l.walk.p])],A):m==='yard'?fit([...GEO.house,...GEO.barn,...SUN.pad,...corners(GH()||{x:0,y:20,w:1,d:1,rot:0}),[34,54]],A,.8):m==='house'?fit(BLD[bld].P,-BLD[bld].rot,.78):fit(corners(GH()||{x:0,y:20,w:16,d:6,rot:0}),-(GH()?.rot||0)*R,.72));
 if(m==='gh'&&GH())sel={t:'yard',id:GH().id};panel();draw()};
 
 /* ---------- drawing ---------- */
@@ -130,15 +130,17 @@ else{box(corners(i),0,i.h||1,COL[i.k]||'#b8ad99');if(/Raised|plot/.test(i.k))for
 if(mode==='yard')for(const t of TREES){if(gap([t.p],[[GEO.house[0][0],0],[GEO.house[4][0],25],[-60,40]]).d>75)continue;const r=Math.min(14,t.h*.17);for(let k=0;k<3;k++)face(circ(t.p[0],t.p[1],r*(1-.25*k),12).map(v=>[...v,t.h*(.6+.18*k)]),'#7d8f5a40');face([[t.p[0]-.5,t.p[1],0],[t.p[0]+.5,t.p[1],0],[t.p[0]+.3,t.p[1],t.h*.8],[t.p[0]-.3,t.p[1],t.h*.8]],'#5c4a38')}
 faces.sort((a,b)=>b.d-a.d).forEach(f=>f.f())};
 // High Rocks always shows next to the chosen Ralph Stover lot
-const lot2=()=>lot==='rocks'?'main':'rocks';
+const lot2=()=>lot==='rocks'?'bridge':'rocks';
+// the main lot is far off: it only shows when picked from the list
+const MAIN=GEO.lots.find(l=>l.k==='main'),lotsOn=()=>GEO.lots.filter(l=>lot==='main'||l!==MAIN&&(l.n||dist(l.p[0],MAIN.c)>400));
 const pathTxt=(P,t)=>{let L=0;for(let i=1;i<P.length;i++)L+=dist(P[i],P[i-1]);let x=0;for(let i=1;i<P.length;i++){const l=dist(P[i],P[i-1]);if(x+l>=L/2){text(t,add(P[i-1],[(P[i][0]-P[i-1][0])/l,(P[i][1]-P[i-1][1])/l],L/2-x),{b:1});return}x+=l}};
 function draw(){const dp=devicePixelRatio||1;g.setTransform(dp,0,0,dp,0,0);g.fillStyle=imgK?'#4b463c':'#eeeae1';g.fillRect(0,0,W,H);g.lineCap='butt';g.lineJoin='round';
 const s=V.s,hs=mode==='house';taken=[];if(imgK){if(s<2.2)aerial('park');if(s>.25)aerial(imgK,nudge)}
 if(hs){g.fillStyle='#f3f0eacc';g.fillRect(0,0,W,H)}
-if(!hs&&s<9)GEO.flood.forEach(P=>poly(P,'#3f7fc455','#8cc4ff',2));
+if(!hs&&s<9&&s>.6)GEO.flood.forEach(P=>poly(P,'#3f7fc455','#8cc4ff',2));
 if(sunOn&&!hs)pic(heat[SEASONS[season].sun],[SUN.x,SUN.y],[SUN.c,0],[0,SUN.c]);
-if(!hs&&s<3){GEO.lots.forEach(l=>{poly(l.p,l.k===lot?'#ffd23fcc':l.k===lot2()?'#ff9d5ccc':'#ffffff88','#1c1a17',1)});for(const[k,col]of[[lot2(),'#ff9d5c'],[lot,how==='bike'?'#6ee0ff':'#ffd23f']]){const r=GEO.lots.find(l=>l.k===k)?.[how];if(r){poly(r.p,null,'#1c1a17',8,false);poly(r.p,null,col,4.5,false);if(s<1.2)pathTxt(r.p,(how==='bike'?'Bike ':'Walk ')+(r.ft/5280).toFixed(2)+' mi')}}
-if(s>.12&&s<1.3){text('Home',[0,20],{b:1,dy:-22,nc:1});[...GEO.lots].sort((a,b)=>(b.k===lot)-(a.k===lot)).forEach(l=>l.n&&(text(l.n,l.c,{b:1,dy:-18,nc:1})!==false||text(l.n,l.c,{b:1,dy:20,nc:1})));const seen={};GEO.roads.forEach(q=>{if(/Stover Park|Tory|State Park R|Means Ford/.test(q.n)&&!seen[q.n]){const m=q.p[q.p.length>>1],c=w2s(...m);if(c[0]>50&&c[0]<W-60&&c[1]>20&&c[1]<H-40&&text(q.n,m,{f:12,c:'#fff',halo:'#1c1a17cc',nc:1})!==false)seen[q.n]=1}});text('Tohickon Creek',GEO.water.find(q=>q.n==='Tohickon Creek').p.reduce((a,b)=>Math.abs(dist(b,[250,-250]))<Math.abs(dist(a,[250,-250]))?b:a),{f:12,c:'#cfeaff',halo:'#14303fcc'})}}
+if(!hs&&s<3){lotsOn().forEach(l=>{poly(l.p,l.k===lot?'#ffd23fcc':l.k===lot2()?'#ff9d5ccc':'#ffffff88','#1c1a17',1)});for(const[k,col]of[[lot2(),'#ff9d5c'],[lot,how==='bike'?'#6ee0ff':'#ffd23f']]){const r=GEO.lots.find(l=>l.k===k)?.[how];if(r){poly(r.p,null,'#1c1a17',8,false);poly(r.p,null,col,4.5,false);if(s<1.2)pathTxt(r.p,(how==='bike'?'Bike ':'Walk ')+(r.ft/5280).toFixed(2)+' mi')}}
+if(s>.12&&s<1.3){text('Home',[0,20],{b:1,dy:-22,nc:1});lotsOn().sort((a,b)=>(b.k===lot)-(a.k===lot)).forEach(l=>l.n&&(text(l.n,l.c,{b:1,dy:-18,nc:1})!==false||text(l.n,l.c,{b:1,dy:20,nc:1})));const seen={};GEO.roads.forEach(q=>{if(/Stover Park|Tory|State Park R|Means Ford/.test(q.n)&&!seen[q.n]){const m=q.p[q.p.length>>1],c=w2s(...m);if(c[0]>50&&c[0]<W-60&&c[1]>20&&c[1]<H-40&&text(q.n,m,{f:12,c:'#fff',halo:'#1c1a17cc',nc:1})!==false)seen[q.n]=1}});text('Tohickon Creek',GEO.water.find(q=>q.n==='Tohickon Creek').p.reduce((a,b)=>Math.abs(dist(b,[250,-250]))<Math.abs(dist(a,[250,-250]))?b:a),{f:12,c:'#cfeaff',halo:'#14303fcc'})}}
 if(s>.2&&!hs)poly(GEO.parcel,null,'#ffe14d',2);
 if(!hs&&s>1){poly(SUN.pad,'#8d8d8d55','#ffffffaa',1.2);g.setLineDash([5,4]);poly(SUN.walk,null,'#ffffffcc',1.3);g.setLineDash([]);if(s>2.6&&V.p>.9)text('Existing parking',mid(SUN.pad),{f:12})}
 const flat=V.p>.9;if(!hs)BLD.forEach(b=>{poly(b.P,s>1?'#f3f0eacc':'#fff9','#1c1a17',1.5);if(s>2&&flat&&s<9)text(b.n,add(mid(b.P),[0,s<4?0:2]),{b:1})});
@@ -193,7 +195,7 @@ if(tool==='wall'){const q=snap(p,chain&&chain[chain.length-1],e.altKey).p;if(!ch
 if(tool==='rect'){drag={k:'rect',p:snap(p).p};return}
 if(tool==='door'||tool==='window'){let b=null;for(const w of F().walls){const o=onSeg(p,w.a,w.b);if(o.d<16/V.s&&(!b||o.d<b.o.d))b={o,w}}if(!b){hint('Click on a wall to place a '+tool+'.');return}const L=dist(b.w.a,b.w.b),wd=Math.min(tool==='door'?2.67:3,L*.8);mark();const o={id:id(),wall:b.w.id,k:tool,w:wd,pos:Math.max(wd/2,Math.min(L-wd/2,b.o.t*L)),flip:0};F().ops.push(o);sel={t:'op',id:o.id};tool='sel';bar();done();return}
 if(mode==='gh'){const i=GH();if(i){const cs=Math.cos(-i.rot*R),sn=Math.sin(-i.rot*R),q=[(p[0]-i.x)*cs-(p[1]-i.y)*sn,(p[0]-i.x)*sn+(p[1]-i.y)*cs],z=zonesOf(i).find(z=>Math.abs(q[0]-z.x)<1&&Math.abs(q[1]-z.y)<1);zone=z?{s:z.s,k:z.k}:null;panel();draw()}drag={k:'pan',c,v:{...V}};return}
-if(mode==='park'){const l=GEO.lots.find(l=>l.n&&(inside(p,l.p)||dist(p,l.c)<22/V.s));if(l){lot=l.k;panel();draw()}drag={k:'pan',c,v:{...V}};return}
+if(mode==='park'){const l=lotsOn().find(l=>l.n&&(inside(p,l.p)||dist(p,l.c)<22/V.s));if(l){lot=l.k;panel();draw()}drag={k:'pan',c,v:{...V}};return}
 const o=sel&&sel.t==='wall'&&find();if(o){for(const e2 of[o.a,o.b])if(dist(e2,p)<12/V.s){const all=[];F().walls.forEach(w=>{for(const q of[w.a,w.b])if(same(q,e2))all.push(q)});drag={k:'node',all};return}}
 const prev=JSON.stringify(sel);sel=pick(p);const f=find();if(JSON.stringify(sel)!==prev)panel();draw();
 if(!f||sel.t==='room'){drag={k:'pan',c,v:{...V}};return}
@@ -249,7 +251,7 @@ if(mode==='yard')h=(h||`<h2>Plan the yard</h2><p>The greenhouse starts at the ba
 h+=`<p style="margin-top:22px;font-size:13px">Planning sketch, not a survey. Parcel: Bucks County GIS. Outlines: Esri and Bucks County. Photos: PEMA and DVRPC via PASDA. Heights: USGS. Roads and trails: © OpenStreetMap contributors.</p><button data-act="reset">Start over</button>`;
 const st=side.scrollTop,k=side.dataset.k;side.innerHTML=h;side.dataset.k=mode;side.scrollTop=k===mode?st:0}
 side.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,o=find();
-if(d.how){how=d.how}else if(d.lot){lot=d.lot}else if(d.season){season=d.season}
+if(d.how){how=d.how}else if(d.lot){const far=lot==='main'||d.lot==='main';lot=d.lot;if(far)setMode('park')}else if(d.season){season=d.season}
 else if(d.b){bld=+d.b;setMode('house');return}else if(d.fl){fl=+d.fl;sel=null}
 else if(d.n){const n=d.n.split(',');nudge=[nudge[0]+n[0]*.5,nudge[1]+n[1]*.5]}
 else if(d.zone){const z=d.zone.split(',');zone={s:+z[0],k:+z[1]}}
