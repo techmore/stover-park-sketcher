@@ -71,15 +71,18 @@ a('Bookshelf','New books',26.5,23.7,4,2.4,2.6);
 const L=walls.find(w=>w.id==='b-long'),A=uv(...L.a),B=uv(...L.b),e=A[0]+(B[0]-A[0])*(12.5-A[1])/(B[1]-A[1]);
 const W=[['fk-w',20,2.25,20,12.5],['fk-n',20,12.5,e,12.5]].map(([i,x,y,X,Y])=>({id:i,a:at(x,y),b:at(X,Y),t:.375}));
 return{F,W,O:[{id:'fk-d',wall:'fk-n',k:'door',w:2.8,pos:9,flip:2}],N:[[22.9,8.7,'Kitchen'],[15.8,15.6,'Bookstore café']].map(([u,v,name])=>({p:at(u,v),name,at:1,fk:1}))}};
+// the owner's Jura ENA Micro, a samovar and a hand press stand on the espresso bar, wherever that is
+const machines=p=>{const I=p.floors[0].items,b=I.find(i=>i.n==='Espresso bar');if(!b||I.some(i=>i.k==='Coffee machine'))return p;const c=Math.cos(b.rot*Math.PI/180),s=Math.sin(b.rot*Math.PI/180);
+[['Coffee machine','Jura ENA Micro',-2.9,.76,1.46,1.06],['Samovar','Samovar',2,1.2,1.2,1.7],['Hand press','Hand press',3.05,.5,.5,.95]].forEach(([k,n,x,w,d,h],j)=>I.push({id:'fkm'+j,k,n,x:b.x+x*c,y:b.y+x*s,w,d,h,z:b.h||3.5,rot:(b.rot+180)%360}));return p};
 const swapCafe=p=>{const f=p.floors[0],own=x=>!String(x.id||'').startsWith('fk');
 if(p.hk){f.items=[...f.items.filter(own),...p.hk];f.walls=f.walls.filter(own);f.ops=f.ops.filter(own);f.names=[...f.names.filter(n=>!n.fk),...(p.hn||[])];delete p.hk;delete p.hn;return p}
 const zone=(x,y)=>{const[u,v]=uv(x,y);return u>.5&&v>2&&v<32&&(u<31.2||u<33&&v>21&&v<27)},out=i=>!/Stairs|Deck/.test(i.k)&&zone(i.x,i.y),c=cafe();
-p.hk=f.items.filter(out);p.hn=f.names.filter(n=>zone(...n.p));f.items=[...f.items.filter(i=>!out(i)),...c.F];f.names=[...f.names.filter(n=>!zone(...n.p)),...c.N];f.walls.push(...c.W);f.ops.push(...c.O);return p};
+p.hk=f.items.filter(out);p.hn=f.names.filter(n=>zone(...n.p));f.items=[...f.items.filter(i=>!out(i)),...c.F];f.names=[...f.names.filter(n=>!zone(...n.p)),...c.N];f.walls.push(...c.W);f.ops.push(...c.O);return machines(p)};
 // the barn entrance facing the ranch is one door; older plans had it drawn as a pair
 const oneDoor=f=>{const a=f.ops.find(o=>o.id==='o3'),b=f.ops.find(o=>o.id==='o4');if(a&&b&&a.wall==='w1'&&b.wall==='w1'&&a.pos===20.852&&b.pos===23.752&&a.w===3&&b.w===3){a.pos=22.3;f.ops=f.ops.filter(o=>o!==b)}return f};
 // earlier versions drew a stove by the barn's sliding door that was never there
 const noStove=p=>{p.floors[0].items=p.floors[0].items.filter(i=>i.k!=='Stove');if(p.hk)p.hk=p.hk.filter(i=>i.k!=='Stove');return p};
-window.ROOMS={noStove,ranchSig,openKitchen,oneDoor,solar:{x:at(23.5,9.6)[0],y:at(23.5,9.6)[1],rot:r3(ROT)},swapCafe,fillRanch,barnOut,ranchOut,barnC,ranchC,floors:()=>JSON.parse(JSON.stringify([
+window.ROOMS={machines,noStove,ranchSig,openKitchen,oneDoor,solar:{x:at(23.5,9.6)[0],y:at(23.5,9.6)[1],rot:r3(ROT)},swapCafe,fillRanch,barnOut,ranchOut,barnC,ranchC,floors:()=>JSON.parse(JSON.stringify([
 {n:'Main',walls,ops,items:I,names:[...RN,nm(860,640,'Living, dining, kitchen'),nm(1250,640,'Bathroom'),nm(1230,850,'Utility'),nm(1290,310,'Closet')]},
 {n:'Upper',walls:loop(barnC,'w'),ops:[],items:[],names:[{p:at(19,17),name:'Barn apartment'}]},{n:'Basement',walls:[],ops:[],items:[],names:[]}]))};
 }

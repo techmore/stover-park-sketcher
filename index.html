@@ -21,16 +21,17 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:4px 4px 4
 .bar{height:9px;border-radius:3px;background:#e9a51f;min-width:2px}.sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
 label.ck{display:flex;gap:8px;align-items:center;min-height:30px;font-size:14px}.ck input{min-height:0;width:17px;height:17px}
 .zones{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:4px 0}.zones button{padding:0;font-size:10.5px;min-height:44px;overflow:hidden;color:#fff;border:2px solid transparent}.zones button.on{border-color:#000}
+.menu{table-layout:fixed}.menu td:not(:first-child),.menu th:not(:first-child){width:72px}.menu input{width:66px;padding:4px 6px}.menu small{color:var(--mut)}
 @media(max-width:800px){body{grid-template:auto minmax(0,1.2fr) minmax(0,1fr)/minmax(0,1fr)}header{grid-column:1}aside{border-left:0;border-top:1px solid var(--line)}h1{display:none}}
 @media print{header,aside,#tools,#zoom,#hint{display:none}body{display:block}#stage{height:100vh}}
 </style></head><body>
 <header><h1>32 Stover Park Rd</h1>
-<div class="seg" id="modes"><button data-m="park">Park</button><button data-m="yard">Yard</button><button data-m="house">House</button><button data-m="gh">Greenhouse</button></div>
+<div class="seg" id="modes"><button data-m="park">Park</button><button data-m="yard">Yard</button><button data-m="house">House</button><button data-m="cafe">Café</button><button data-m="gh">Greenhouse</button></div>
 <button id="b3d" title="Toggle 3D">3D</button><button id="bn">North up</button><span class="sp"></span>
 <button id="undo" title="Undo (Ctrl/Cmd Z)">Undo</button><button id="redo">Redo</button>
 <button id="png">Save image</button><button id="save">Save plan</button><button id="load">Open plan</button><input id="file" type="file" accept=".json" hidden></header>
 <div id="stage"><canvas id="cv" tabindex="0" aria-label="Plan drawing"></canvas><div id="tools"></div>
 <div id="zoom"><button data-z="1.4" aria-label="Zoom in">+</button><button data-z=".714" aria-label="Zoom out">−</button></div><div id="hint"></div></div>
 <aside id="side"></aside>
-<script src="geo.js?v=9"></script><script src="sun.js?v=5"></script><script src="imagery.js"></script><script src="crops.js"></script><script src="rooms.js?v=8"></script><script src="greenhouse.js?v=1"></script><script src="app.js?v=21"></script>
+<script src="geo.js?v=9"></script><script src="sun.js?v=5"></script><script src="imagery.js"></script><script src="crops.js"></script><script src="rooms.js?v=9"></script><script src="greenhouse.js?v=1"></script><script src="cafe.js?v=1"></script><script src="app.js?v=22"></script>
 </body></html>

@@ -1,0 +1,33 @@
+// Draft café menu. Every price and cost here is a starting guess the visitor can edit; nothing is for sale.
+(()=>{
+// what ingredients cost: [label, default $, unit, how many recipe units are in one priced unit]
+const BUY={beans:['Coffee beans',16,'lb',453.6],milk:['Milk',4.5,'gallon',128],tea:['Loose tea',20,'kg',1000],flour:['Flour',.9,'lb',453.6],butter:['Butter',4.5,'lb',453.6],honey:['Honey',5,'lb',453.6],egg:['Eggs',3.5,'dozen',12],sausage:['Sausage patties',5,'lb',8],cheese:['Cheese slices',4.4,'20 slices',20],cup:['Cup, lid, sleeve',22,'100',100]};
+// r = recipe in grams (beans, tea, flour, butter, honey), ounces (milk) or pieces; x = other small costs in dollars; b = brews on the Jura
+const MENU=[
+{k:'coffee',n:'Coffee, 12 oz',p:3.25,q:8,b:2,r:{beans:16,milk:1,cup:1}},
+{k:'espresso',n:'Espresso',p:3.5,q:3,b:1,r:{beans:10},x:.12},
+{k:'capp',n:'Cappuccino',p:4.75,q:5,b:1,r:{beans:10,milk:5,cup:1}},
+{k:'tea',n:'Samovar tea with honey',p:3,q:4,r:{tea:3,honey:7,cup:1}},
+{k:'roll',g:1,n:'Salted honey-butter sourdough roll',p:3.5,q:12,r:{flour:65,honey:10,butter:12},x:.06},
+{k:'dinner',g:1,n:'Dinner rolls, half dozen',p:7,q:2,r:{flour:270,butter:25,honey:15,milk:3},x:.15},
+{k:'loaf',g:1,n:'Sourdough loaf',p:10,q:3,r:{flour:500},x:.17},
+{k:'ec',g:2,n:'Egg and cheese on a kaiser',p:6.5,q:0,r:{flour:65,egg:2,cheese:1,butter:5},x:.16},
+{k:'sec',g:2,n:'Sausage, egg and cheese on a kaiser',p:8,q:0,r:{flour:65,egg:2,cheese:1,butter:5,sausage:1},x:.16},
+{k:'combo',g:2,n:'Sausage sandwich and coffee',p:10.5,q:0,b:2,r:{flour:65,egg:2,cheese:1,butter:5,sausage:1,beans:16,milk:1,cup:1},x:.16}];
+const GROUP=['Drinks','Bread and rolls','Breakfast sandwiches (later)'],JURA=30;
+const get=(m,t,k,d)=>m&&m[t]&&Number.isFinite(m[t][k])?m[t][k]:d;
+const cost=(i,m)=>Object.entries(i.r).reduce((s,[k,a])=>s+a*get(m,'c',k,BUY[k][1])/BUY[k][3],i.x||0);
+const row=(i,m)=>{const c=cost(i,m),p=get(m,'p',i.k,i.p),q=get(m,'q',i.k,i.q);return{c,p,q,left:p-c}};
+const total=m=>MENU.reduce((t,i)=>{const r=row(i,m);t.sales+=r.p*r.q;t.cost+=r.c*r.q;t.brews+=(i.b||0)*r.q;return t},{sales:0,cost:0,brews:0});
+const $$=v=>(v<0?'−':'')+'$'+Math.abs(v).toFixed(2);
+const inp=(t,k,v,l,s)=>`<input data-menu="${t},${k}" type="number" min="0" step="${s}" inputmode="decimal" value="${t==='q'?v:v.toFixed(2)}" aria-label="${l}">`;
+const html=(m,on)=>{const T=total(m),out=T.brews>JURA;
+return`<h2>Café menu</h2><p><b style="color:var(--ink)">A draft, not an open café.</b> Zoning, county health and building approval come first. Every price and cost is a starting guess: type over any of them.</p>${on?'':'<p>The drawing is showing the home layout.</p><button class="pri" data-act="kit">Show the bookstore café</button>'}
+${GROUP.map((g,n)=>`<h3>${g}</h3><table class="menu"><tr><th>Item</th><th>Price</th><th>Per day</th></tr>${MENU.filter(i=>(i.g||0)===n).map(i=>{const r=row(i,m);return`<tr><td>${i.n}<br><small>costs ${$$(r.c)}, leaves ${$$(r.left)}</small></td><td>${inp('p',i.k,r.p,i.n+' price','.25')}</td><td>${inp('q',i.k,r.q,i.n+' sold per day','1')}</td></tr>`}).join('')}</table>`).join('')}
+<h3>A day at these numbers</h3><table><tr><td>Sales</td><td>${$$(T.sales)}</td></tr><tr><td>Ingredients and cups</td><td>${$$(T.cost)}</td></tr><tr><td><b>Left before other costs</b></td><td><b>${$$(T.sales-T.cost)}</b></td></tr><tr><td>Jura brews</td><td>${T.brews} of about ${JURA}</td></tr></table>
+<p>${out?`<b style="color:var(--ac)">That is more than the Jura should make in a day.</b> Move some coffee to the hand press, or plan on a commercial machine.`:`A 12 oz coffee counts as two brews.`} The limit of 30 is Jura’s figure for the ENA Micro 90, as quoted in a 2018 review. Check it for your model.</p><p>Labor, power, insurance, card fees, waste and sales tax are not included.</p>
+<h3>What you pay for ingredients</h3><table class="menu">${Object.entries(BUY).map(([k,b])=>`<tr><td>${b[0]}<br><small>per ${b[2]}</small></td><td>${inp('c',k,get(m,'c',k,b[1]),b[0]+' cost per '+b[2],'.1')}</td></tr>`).join('')}</table>${m?'<button data-act="menu0">Reset menu numbers</button>':''}
+<h3>On the counter</h3><p>The Jura ENA Micro, the samovar and a hand press sit on the espresso bar. The Micro 90 and Micro 9 make cappuccino at a button. The press is the backup if the Jura is down. The Jura is a home machine, so ask the county health department whether they accept it.</p>
+<h3>Before adding sandwiches</h3><p>Frying sausage or eggs usually calls for a commercial hood with fire suppression, which this plan does not have. Baking the eggs and warming fully cooked sausage in the oven may avoid that. Ask the county and the building inspector first.</p>`};
+window.CAFE={BUY,MENU,row,total,html};
+})();

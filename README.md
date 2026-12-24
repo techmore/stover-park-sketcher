@@ -18,6 +18,9 @@ A Pages site is public by default, even from most private repositories. This one
 - New path and shed locations: the owner's marked-up photo.
 - Roads, trails, parking: © OpenStreetMap contributors (ODbL).
 
+## Café menu
+The menu, prices and ingredient costs in `cafe.js` are draft guesses that visitors can change in their own browser. Nothing is for sale, and the café has no approvals yet.
+
 ## How sun hours were worked out
 Rays were traced every 15 minutes from 4 ft above the ground, through lidar heights on a 2 ft grid out to 330 ft. Sun below 5 degrees is ignored. A bare tree crown is assumed to pass about 55% of direct sun from fall to early spring, 20% in May and 15% in June. Clear skies are assumed.
 
