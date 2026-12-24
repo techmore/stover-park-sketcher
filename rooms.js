@@ -1,5 +1,5 @@
 /* Starting floor plans, in feet.
-   Ranch: 31 x 21 plus 24 x 25 (county assessor card). The two dividing walls are estimates from the roof lines.
+   Ranch: 31 x 21 plus 24 x 25 (county assessor card). Room order is the owner's; inside walls, doors and windows are estimates from photos.
    Barn: 30 deep, 29 x 36.5 inside (tape measure). Layout traced from the owner's printed floor plan. */
 {
 const B=GEO.barn,O=B[1],un=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]);return[(b[0]-a[0])/l,(b[1]-a[1])/l]},U=un(B[1],B[0]),N=[-U[1],U[0]],ROT=Math.atan2(U[1],U[0])*180/Math.PI;
@@ -30,7 +30,6 @@ it('Toilet',1297,568,1.6,2.2,2.5);it('Vanity',1207,632,2.4,1.6,2.8,90);it('Showe
 it('Cabinet',1268,795,3.8,1.7,3,90);it('Water tank',1213,917,1.9,1.9,5);it('Water heater',1260,915,1.8,1.8,5);
 const dk=(n,u,w)=>{const p=at(u,17);I.unshift({id:'dk'+u,k:'Deck',n,x:p[0],y:p[1],w,d:30,h:.3,rot:r3(ROT)})};dk('Deck (on the plan)',-4.75,10.3);dk('Side deck',41,6);
 const walls=[...loop(ranchC,'r'),...loop(barnC,'w')],wall=(i,a,b)=>walls.push({id:i,a,b,t:.375}),ln=(i,x1,y1,x2,y2)=>{const f=(x,y)=>{let[u,v]=px(x,y);if(x>1310)u=37.75;if(y>930)v=2.25;if(y<290)v=31.75;return at(u,v)};wall(i,f(x1,y1),f(x2,y2))};
-wall('r-kit',[11,2.25],[11,22.75]);wall('r-liv',[31.75,2.25],[31.75,22.75]);
 ln('b-long',1183,533,1183,945);ln('b-top',1183,533,1325,533);ln('b-mid',1183,748,1325,748);ln('b-cl1',1247,275,1247,353);ln('b-cl2',1247,353,1325,353);
 const ops=[],op=(wall,k,w,pos,flip=0)=>ops.push({id:'o'+ops.length,wall,k,w,pos:r3(pos),flip});
 // w0 parking side, w1 end toward the ranch, w2 back, w3 far end
@@ -39,8 +38,22 @@ op('w0','window',6,u(640));op('w0','window',2.8,u(1063));op('w2','window',6.4,37
 op('w1','door',3,v(465),0);op('w1','door',3,v(398),1);op('w1','window',2.2,v(625));
 op('w3','slider',10,29.5-vl(790));op('w3','window',5,29.5-vl(408));
 op('b-top','door',2.6,(1217-1183)/23.3);op('b-mid','door',2,(1217-1183)/23.3);
+// ranch: open area and bathroom at the left end, bedrooms and galley kitchen in the middle, church room on the right
+const RW=[['r-liv',31.75,2.25,31.75,22.75],['r-bed',11,11.25,31.75,11.25],['r-bedL',11,2.25,11,11.25],['r-bedM',21.4,2.25,21.4,11.25],['r-kit',11,14.25,31.75,14.25],['r-kitL',11,14.25,11,22.75],['r-clo',14,14.25,14,22.75],['r-bath',.75,16,11,16]].map(([i,a,b,c,d])=>({id:i,a:[a,b],b:[c,d],t:.375}));
+const RO=[['r0','window',2.5,13],['r0','window',2.5,25.75],['r2','window',3.5,18.5],['r4','window',6,10.2],['r4','door',3,16.7,1],['r6','window',2,3.3],['r6','window',2.7,10.3],['r6','window',3.5,23.3],['r7','door',3,10,0],['r7','window',6,16.2],
+['r-liv','door',2.67,10.5,2],['r-bed','door',2.5,8,2],['r-bed','door',2.5,12.8,3],['r-kit','door',2.67,5,0],['r-bath','door',2.3,8.6,0],['r-clo','door',2.3,2,0]].map(([w,k,n,p,f],i)=>({id:'ro'+i,wall:w,k,w:n,pos:p,flip:f||0}));
+const RI=[['Queen bed',14.2,5.9,5,6.7,2],['Queen bed',28.7,5.9,5,6.7,2],
+['Counter',24.5,21.4,13.5,2.1,3],['Kitchen sink',28.4,21.4,2.75,2,3.05],['Range',30.4,18.9,2.5,2.2,3,90],['Fridge',30.3,16.1,2.8,2.5,5.6,90],
+['Bathtub',2.4,19.4,5,2.6,1.8,90],['Vanity',5.4,17.2,2.5,1.8,2.8],['Toilet',5.2,21.2,1.6,2.4,2.5],['Washer',9.6,21.2,2.3,2.5,5.5,0,'Washer and dryer'],
+['Fireplace',54,13.5,6,2,4,90],['Sofa',36.5,6,7,3,2.7,90],['Dining table',45,20,6,3.2,2.5],['Block chimney',22.4,1,2,1.6,13]].map(([k,x,y,w,d,h,rot,n],i)=>({id:'ri'+i,k,n:n||k,x,y,w,d,h,rot:rot||0}));
+const RN=[[6,9,'Open area'],[6,20,'Bathroom'],[19.1,5.5,'Bedroom'],[23.9,5.5,'Bedroom'],[22,18,'Galley kitchen'],[12.5,20,'Closet'],[45,12,'Church room']].map(([x,y,name])=>({p:[x,y],name,at:1}));
+walls.push(...RW);ops.push(...RO);I.push(...RI);
+const cp=v=>JSON.parse(JSON.stringify(v)),near=p=>p[0]>-1&&p[0]<57&&p[1]>-1&&p[1]<28;
+// plans saved with the first, three-section ranch: fill in the rooms only if nothing inside the ranch was changed
+const fillRanch=p=>{const f=p.floors[0],mine=f.walls.filter(w=>near(w.a)),old=[...loop(ranchC,'r'),{id:'r-kit',a:[11,2.25],b:[11,22.75],t:.375},{id:'r-liv',a:[31.75,2.25],b:[31.75,22.75],t:.375}],nn=f.names.filter(n=>near(n.p)).map(n=>n.name).join();
+if(JSON.stringify(mine)===JSON.stringify(old)&&!f.ops.some(o=>mine.some(w=>w.id===o.wall))&&!f.items.some(i=>near([i.x,i.y]))&&nn==='Kitchen,Bedrooms and bath,Living and dining'){f.walls=[...f.walls.filter(w=>w.id!=='r-kit'&&w.id!=='r-liv'),...cp(RW)];f.ops.push(...cp(RO));f.items.push(...cp(RI));f.names=[...f.names.filter(n=>!near(n.p)),...cp(RN)]}p.fp=2;return p};
 const nm=(x,y,name)=>({p:at(...px(x,y)),name});
-window.ROOMS={barnOut,ranchOut,barnC,ranchC,floors:()=>JSON.parse(JSON.stringify([
-{n:'Main',walls,ops,items:I,names:[{p:[5,12],name:'Kitchen'},{p:[20,12],name:'Bedrooms and bath'},{p:[45,12],name:'Living and dining'},nm(860,640,'Living, dining, kitchen'),nm(1250,640,'Bathroom'),nm(1230,850,'Utility'),nm(1290,310,'Closet')]},
+window.ROOMS={fillRanch,barnOut,ranchOut,barnC,ranchC,floors:()=>JSON.parse(JSON.stringify([
+{n:'Main',walls,ops,items:I,names:[...RN,nm(860,640,'Living, dining, kitchen'),nm(1250,640,'Bathroom'),nm(1230,850,'Utility'),nm(1290,310,'Closet')]},
 {n:'Upper',walls:loop(barnC,'w'),ops:[],items:[],names:[{p:at(19,17),name:'Barn apartment'}]},{n:'Basement',walls:[],ops:[],items:[],names:[]}]))};
 }

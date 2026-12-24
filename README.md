@@ -11,7 +11,7 @@ A Pages site is public by default, even from most private repositories. This one
 
 ## Where the data comes from
 - Parcel lines: Bucks County GIS. Roof outlines: Esri / Bucks County.
-- Rooms (`rooms.js`): ranch outer walls from the county assessor card, with the two dividing walls estimated. Barn main floor from the owner's measurements and printed layout.
+- Rooms (`rooms.js`): ranch outer walls from the county assessor card, with the rooms inside estimated from photos and the owner's description. Barn main floor from the owner's measurements and printed layout.
 - Photos: PEMA 2021-23 (6 inch pixels) and DVRPC / Nearmap 2025 (1 foot pixels), served by PASDA.
 - Tree, building and ground heights: USGS lidar, 2015.
 - Roads, trails, parking: © OpenStreetMap contributors (ODbL).
