@@ -13,7 +13,7 @@ A Pages site is public by default, even from most private repositories. This one
 - Parcel lines: Bucks County GIS. Roof outlines: Esri / Bucks County.
 - Rooms (`rooms.js`): ranch outer walls from the county assessor card, with the rooms inside estimated from photos and the owner's description. Barn main floor from the owner's measurements and printed layout.
 - Photos: PEMA 2021-23 (6 inch pixels) and DVRPC / Nearmap 2025 (1 foot pixels), served by PASDA.
-- Tree, building, shed and ground heights: USGS lidar, 2015.
+- Tree, building, shed and ground heights: USGS lidar, 2015. Checked against the 2024 USGS survey, which is nearly the same. The owner has leveled ground behind the buildings, and neither survey shows it.
 - Flood zone near the creek: FEMA National Flood Hazard Layer.
 - New path and shed locations: the owner's marked-up photo.
 - Roads, trails, parking: © OpenStreetMap contributors (ODbL).
