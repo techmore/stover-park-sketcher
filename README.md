@@ -18,6 +18,9 @@ A Pages site is public by default, even from most private repositories. This one
 - New path and shed locations: the owner's marked-up photo.
 - Roads, trails, parking: © OpenStreetMap contributors (ODbL).
 
+## Room detail
+`furniture.js` holds one model per piece of furniture. The plan draws it from above and the 3D view draws the same parts with WebGL, a depth buffer and one shadow map. The front of every piece is its local -y side. In 3D, walls between you and the room are cut low; the Full walls button turns that off. Without WebGL 2 the older, simpler 3D view is used.
+
 ## Café menu
 The menu, prices and ingredient costs in `cafe.js` are draft guesses that visitors can change in their own browser. Nothing is for sale, and the café has no approvals yet.
 

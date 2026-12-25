@@ -60,17 +60,33 @@ const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>
 const ranchSig=f=>{const w=f.walls.filter(w=>near(w.a));return hash(JSON.stringify([w,f.ops.filter(o=>w.some(w=>w.id===o.wall)),f.items.filter(i=>near([i.x,i.y])),f.names.filter(n=>near(n.p))]))};
 const openKitchen=p=>{const f=p.floors[0];if([2985761497,1322021132].includes(ranchSig(f))){const inn=new Set(f.walls.filter(w=>near(w.a)).map(w=>w.id)),keep=loop(ranchC,'r');f.walls=[...cp(keep),...f.walls.filter(w=>!near(w.a)),...cp(RW)];f.ops=[...f.ops.filter(o=>!inn.has(o.wall)),...cp(RO)];f.items=[...f.items.filter(i=>!near([i.x,i.y])),...cp(RI)];f.names=[...f.names.filter(n=>!near(n.p)),...cp(RN)]}return p};
 const uv=(x,y)=>{const o=at(0,0),e=at(1,0),f=at(0,1),X=x-o[0],Y=y-o[1];return[X*(e[0]-o[0])+Y*(e[1]-o[1]),X*(f[0]-o[0])+Y*(f[1]-o[1])]};
-const cafe=()=>{const F=[],a=(k,n,u,v,w,d,h,rot=0)=>{const q=at(u,v);F.push({id:'fk'+F.length,k,n,x:q[0],y:q[1],w,d,h,rot:r3(ROT+rot)})};
-a('3-bay sink','3-bay sink',24.6,3.8,8,2.3,3);a('Mop sink','Mop sink',29.9,3.7,2,2,1.2);a('Range','Oven',29.75,6.6,3,2.6,5,90);a('Hand sink','Hand sink',30.4,9,1.4,1.3,3,90);
-a('Fridge','Reach-in',21.7,6.6,2.5,2.7,6.5,90);a('Island','Prep table',24.7,11,5,2.3,3);
-a('Counter','Espresso bar',23.8,13.8,7,2,3.5);a('Hand sink','Hand sink',30.4,14.6,1.4,1.3,3,90);a('Coffee counter','Coffee counter',25,18.8,5.6,2.2,3.5);a('Pastry case','Pastry case',20.2,18.8,3.9,2.2,4.2);
-for(const[u,v]of[[8,5],[14,5],[7.5,11],[13,11],[17,8]]){a('Café table','Café table',u,v,2.5,2.5,2.5);for(const s of[-1,1])a('Chair','Chair',u+2*s,v,1.5,1.5,2.8)}
-a('Rug','Rug',6.4,24.5,8,7,.05);a('Coffee table','Low table',6.4,24.5,3,2,1.4);for(const[u,v]of[[3.4,26.3],[3.4,22.7],[9.4,26.3],[9.4,22.7]])a('Armchair','Armchair',u,v,2.7,2.7,2.7);
-for(const u of[12.8,16,19.2])a('Bookcase','Books',u,30.9,3,1.1,7);for(const v of[16.6,19.7])a('Bookcase','Books',1.6,v,3,1.1,7,90);for(const u of[13.2,18.6])a('Bookshelf','Books',u,24.4,6,2,5,90);
-a('Bookshelf','New books',26.5,23.7,4,2.4,2.6);
+const cafe=()=>{const F=[],a=(k,n,u,v,w,d,h,rot=0,z=0)=>{const q=at(u,v);F.push({id:'fk'+F.length,k,n,x:q[0],y:q[1],w,d,h,rot:r3(ROT+rot),...(z?{z}:{})})};
+// the front of every piece is its local -y side: rot 0 faces the parking side, 90 the ranch, 180 the back, 270 the far end
+a('Entry mat','Entry mat',35.4,24.5,3.4,3,.06,90);a('Rug','Rug',6.4,24.5,8,7,.05);
+// kitchen
+a('3-bay sink','3-bay sink',24.6,3.8,8,2.3,3,180);a('Mop sink','Mop sink',29.9,3.7,2,2,1.2,180);a('Range','Oven',29.75,6.6,3,2.6,5,270);a('Hand sink','Hand sink',30.4,9,1.4,1.3,3,270);
+a('Fridge','Reach-in',21.7,6.6,2.5,2.7,6.5,90);a('Speed rack','Sheet pan rack',21.25,8.9,1.7,1.8,5.7,90);a('Island','Prep table',24.7,11,5,2.3,3);a('Stand mixer','Stand mixer',26.4,11.1,.95,1.3,1.5,180,3);a('Dough trays','Dough trays',23.6,11,1.5,2.1,.5,0,3);a('Wall shelf','Drying shelf',22.4,3,3.6,1,.9,180,5);a('Trash bin','Trash bin',21,11.5,1.3,1.3,2.3);
+// bar and counter: staff stand between them, customers order from the back side
+a('Counter','Espresso bar',23.8,13.8,7,2,3.5,180);a('Hand sink','Hand sink',30.4,14.6,1.4,1.3,3,270);
+a('Coffee machine','Jura ENA Micro',21.1,13.75,.76,1.46,1.06,180,3.5);a('Cups','Cups',22.6,13.7,1.5,1.1,.9,180,3.5);a('Samovar','Samovar',25,13.8,1.2,1.2,1.7,180,3.5);a('Kettle','Kettle',26.1,13.9,.6,.6,.8,180,3.5);a('Hand press','Hand press',26.85,13.8,.5,.5,.95,180,3.5);
+a('Menu board','Menu board',23.8,12.78,6,.15,2.2,180,5);
+a('Pastry case','Pastry case',21.3,18.8,3.6,2.2,4.2,180);a('Coffee counter','Coffee counter',24.2,18.8,2.2,2.2,3.5,180);a('Register','Register',24.2,18.7,1.7,1,1,0,3.5);a('Coffee counter','Low counter',26.8,18.8,3,2.2,2.83,180);
+a('Condiment station','Milk and sugar',14.4,18.7,3,1.5,3,180);a('Bins','Trash and recycling',12,18.7,1.6,1.3,2.8,180);
+// seating
+a('Window bar','Window bar',8.1,3.2,6,1.3,3.4,180);for(const u of[6.1,8.1,10.1])a('Stool','Stool',u,4.75,1.2,1.2,2.4,180);
+a('Café table','Café table',7.5,9.9,2.5,2.5,2.5);a('Chair','Chair',5.5,9.9,1.5,1.5,2.8,90);a('Chair','Chair',9.5,9.9,1.5,1.5,2.8,270);
+a('Café table','Wheelchair table',7.5,14.4,2.5,2.5,2.5);a('Chair','Chair',9.5,14.4,1.5,1.5,2.8,270);
+a('Banquette','Banquette',18.9,7.5,8,1.8,3,270);for(const v of[5.5,9.5]){a('Square table','Table',16.6,v,2,2,2.5,90);a('Chair','Chair',14.7,v,1.5,1.5,2.8,90)}
+// reading corner and books
+a('Coffee table','Low table',6.4,24.5,3,2,1.4);for(const[u,v,r]of[[3.4,26.3,90],[3.4,22.7,90],[9.4,26.3,270],[9.4,22.7,270]])a('Armchair','Armchair',u,v,2.7,2.7,2.7,r);
+a('Side table','Side table',2.9,24.5,.85,.85,1.9);a('Floor lamp','Floor lamp',3.4,28.8,1.3,1.3,5.4);a('Plant','Plant',2,30.5,1.5,1.5,4.6);a('Plant','Plant',2,3.4,1.3,1.3,3.4);
+for(const u of[12.8,16,19.2])a('Bookcase','Books',u,30.9,3,1.1,7);for(const v of[16.6,19.7])a('Bookcase','Books',1.6,v,3,1.1,7,90);for(const u of[13.2,18.6])a('Bookshelf','Books',u,25.1,4.3,2,4.4,90);
+a('Bookshelf','New books',25.6,24.2,3,1.8,2.6,180);
+// entry
+a('Coat hooks','Coat hooks',33.6,20.65,3,.35,1.2,180,4.9);a('Notice board','Notice board',30.98,16.9,2.6,.12,2,270,4.4);a('Fire extinguisher','Fire extinguisher',36.9,21.2,.5,.5,1.7,270,2.4);
 const L=walls.find(w=>w.id==='b-long'),A=uv(...L.a),B=uv(...L.b),e=A[0]+(B[0]-A[0])*(12.5-A[1])/(B[1]-A[1]);
 const W=[['fk-w',20,2.25,20,12.5],['fk-n',20,12.5,e,12.5]].map(([i,x,y,X,Y])=>({id:i,a:at(x,y),b:at(X,Y),t:.375}));
-return{F,W,O:[{id:'fk-d',wall:'fk-n',k:'door',w:2.8,pos:9,flip:2}],N:[[22.9,8.7,'Kitchen'],[15.8,15.6,'Bookstore café']].map(([u,v,name])=>({p:at(u,v),name,at:1,fk:1}))}};
+return{F,W,O:[{id:'fk-d',wall:'fk-n',k:'door',w:2.8,pos:9,flip:2}],N:[[22.9,8.7,'Kitchen'],[12.7,14.6,'Bookstore café']].map(([u,v,name])=>({p:at(u,v),name,at:1,fk:1}))}};
 // the owner's Jura ENA Micro, a samovar and a hand press stand on the espresso bar, wherever that is
 const machines=p=>{const I=p.floors[0].items,b=I.find(i=>i.n==='Espresso bar');if(!b||I.some(i=>i.k==='Coffee machine'))return p;const c=Math.cos(b.rot*Math.PI/180),s=Math.sin(b.rot*Math.PI/180);
 [['Coffee machine','Jura ENA Micro',-2.9,.76,1.46,1.06],['Samovar','Samovar',2,1.2,1.2,1.7],['Hand press','Hand press',3.05,.5,.5,.95]].forEach(([k,n,x,w,d,h],j)=>I.push({id:'fkm'+j,k,n,x:b.x+x*c,y:b.y+x*s,w,d,h,z:b.h||3.5,rot:(b.rot+180)%360}));return p};
@@ -82,7 +98,20 @@ p.hk=f.items.filter(out);p.hn=f.names.filter(n=>zone(...n.p));f.items=[...f.item
 const oneDoor=f=>{const a=f.ops.find(o=>o.id==='o3'),b=f.ops.find(o=>o.id==='o4');if(a&&b&&a.wall==='w1'&&b.wall==='w1'&&a.pos===20.852&&b.pos===23.752&&a.w===3&&b.w===3){a.pos=22.3;f.ops=f.ops.filter(o=>o!==b)}return f};
 // earlier versions drew a stove by the barn's sliding door that was never there
 const noStove=p=>{p.floors[0].items=p.floors[0].items.filter(i=>i.k!=='Stove');if(p.hk)p.hk=p.hk.filter(i=>i.k!=='Stove');return p};
-window.ROOMS={machines,noStove,ranchSig,openKitchen,oneDoor,solar:{x:at(23.5,9.6)[0],y:at(23.5,9.6)[1],rot:r3(ROT)},swapCafe,fillRanch,barnOut,ranchOut,barnC,ranchC,floors:()=>JSON.parse(JSON.stringify([
+// Turn pieces the right way round: backs to the nearest wall, seats toward the nearest table. The front is the local -y side.
+const BACK=/bed$|Dresser|Desk|Bookcase|Range|Fridge|sink$|Toilet|Vanity|Washer|Dryer|Fireplace|^Counter|abinet|Shower|Bathtub/,SEAT={Chair:/table|Desk|Island|Altar/,Armchair:/table/,Sofa:/Coffee table/,'Choir stalls':/Choir/,Kneeler:/Altar/};
+const orient=(items,W)=>{const seg=(p,a,b)=>{const d=[b[0]-a[0],b[1]-a[1]],t=Math.max(0,Math.min(1,((p[0]-a[0])*d[0]+(p[1]-a[1])*d[1])/(d[0]**2+d[1]**2||1)));return Math.hypot(p[0]-a[0]-d[0]*t,p[1]-a[1]-d[1]*t)};
+for(const i of items){const sq=Math.abs(i.w-i.d)<.05,o=sq?[0,90,180,270]:[0,180],dir=r=>{const t=(i.rot+r)*Math.PI/180;return[-Math.sin(t),Math.cos(t)]};let f=null;
+if(SEAT[i.k]){let m=null;for(const q of items)if(q!==i&&SEAT[i.k].test(q.k)){const d=Math.hypot(q.x-i.x,q.y-i.y);if(!m||d<m.d)m={d,q}}if(m&&m.d<(i.k==='Chair'?7:12))f=r=>{const b=dir(r);return b[0]*(m.q.x-i.x)+b[1]*(m.q.y-i.y)}}
+else if(BACK.test(i.k)&&W.length)f=r=>{const b=dir(r),p=[i.x+b[0]*i.d/2,i.y+b[1]*i.d/2];return Math.min(...W.map(w=>seg(p,w.a,w.b)))};
+if(f){const best=o.reduce((a,r)=>f(r)<f(a)-.02?r:a,0);if(best)i.rot=r3((i.rot+best)%360)}}return items};
+orient(I,walls);
+// plans saved with the plainer café get the detailed one, unless somebody changed the furniture
+const cafeSig=f=>hash(JSON.stringify(f.items.filter(i=>String(i.id).startsWith('fk')).map(i=>[i.k,i.n,i.x,i.y,i.w,i.d,i.h,i.rot].join()).sort()));
+const detail=p=>{if(p.fd)return p;const f=p.floors[0],own=i=>!String(i.id).startsWith('fk');
+const add=p.hk&&f.items.every(i=>!own(i)||/Stairs|Deck/.test(i.k)||!(([u,v])=>u>.5&&v>2&&v<32&&u<31.2)(uv(i.x,i.y)))&&cafeSig(f)===3448970660;
+if(add)f.items=f.items.filter(own);orient(f.items,f.walls);if(p.hk)orient(p.hk,f.walls.filter(w=>!String(w.id).startsWith('fk')));if(add){f.items.push(...cafe().F);f.names.forEach(n=>{if(n.fk&&n.name==='Bookstore café')n.p=at(12.7,14.6)})}p.fd=1;return p};
+window.ROOMS={detail,cafeSig,uv,machines,noStove,ranchSig,openKitchen,oneDoor,solar:{x:at(23.5,9.6)[0],y:at(23.5,9.6)[1],rot:r3(ROT)},swapCafe,fillRanch,barnOut,ranchOut,barnC,ranchC,floors:()=>JSON.parse(JSON.stringify([
 {n:'Main',walls,ops,items:I,names:[...RN,nm(860,640,'Living, dining, kitchen'),nm(1250,640,'Bathroom'),nm(1230,850,'Utility'),nm(1290,310,'Closet')]},
 {n:'Upper',walls:loop(barnC,'w'),ops:[],items:[],names:[{p:at(19,17),name:'Barn apartment'}]},{n:'Basement',walls:[],ops:[],items:[],names:[]}]))};
 }
