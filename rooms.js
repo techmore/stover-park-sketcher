@@ -111,7 +111,33 @@ const cafeSig=f=>hash(JSON.stringify(f.items.filter(i=>String(i.id).startsWith('
 const detail=p=>{if(p.fd)return p;const f=p.floors[0],own=i=>!String(i.id).startsWith('fk');
 const add=p.hk&&f.items.every(i=>!own(i)||/Stairs|Deck/.test(i.k)||!(([u,v])=>u>.5&&v>2&&v<32&&u<31.2)(uv(i.x,i.y)))&&cafeSig(f)===3448970660;
 if(add)f.items=f.items.filter(own);orient(f.items,f.walls);if(p.hk)orient(p.hk,f.walls.filter(w=>!String(w.id).startsWith('fk')));if(add){f.items.push(...cafe().F);f.names.forEach(n=>{if(n.fk&&n.name==='Bookstore café')n.p=at(12.7,14.6)})}p.fd=1;return p};
-window.ROOMS={detail,cafeSig,uv,machines,noStove,ranchSig,openKitchen,oneDoor,solar:{x:at(23.5,9.6)[0],y:at(23.5,9.6)[1],rot:r3(ROT)},swapCafe,fillRanch,barnOut,ranchOut,barnC,ranchC,floors:()=>JSON.parse(JSON.stringify([
+// Draft of the apartment upstairs. Known: the apartment has three bedrooms (left, center, front right), a bath, a kitchen and living space, and where the stairs come up.
+// Everything else, windows included, is a proposal. Same frame as the main floor; the bath sits over the one below.
+const upper=()=>{const W=loop(barnC,'w'),O=[],J=[],wl=(i,u,v,U,V)=>W.push({id:i,a:at(u,v),b:at(U,V),t:.375}),op=(wall,k,w,pos,flip=0)=>O.push({id:'u'+O.length,wall,k,w,pos:r3(pos),flip}),a=(k,n,u,v,w,d,h,rot=0,z=0)=>{const q=at(u,v);J.push({id:'ua'+J.length,k,n,x:q[0],y:q[1],w,d,h,rot:r3((ROT+rot)%360),...(z?{z}:{})})};
+wl('u-bed',.75,13.2,37.75,13.2);wl('u-d1',12.9,2.25,12.9,13.2);wl('u-d2',25.1,2.25,25.1,13.2);
+wl('u-c1',10.55,2.25,10.55,7.6);wl('u-c1e',10.55,7.6,12.9,7.6);wl('u-c2',22.55,2.25,22.55,7.6);wl('u-c2e',22.55,7.6,25.1,7.6);wl('u-c3',27.55,2.25,27.55,7.6);wl('u-c3e',25.1,7.6,27.55,7.6);
+wl('u-wet',31.35,13.2,31.35,26.9);wl('u-bath',31.35,21.2,37.75,21.2);wl('u-st',17.9,26.9,37.75,26.9);wl('u-stw',17.9,26.9,17.9,31.75);wl('u-stc',34.1,26.9,34.1,31.75);
+op('w0','window',3.5,4.9);op('w0','window',3.5,16.4);op('w0','window',3.5,31.8);op('w1','window',3,5.4);op('w1','window',2,12.6);op('w2','window',5,27.6);op('w2','window',2.5,9.9);op('w3','window',5,6.7);op('w3','window',3,14.2);
+op('u-bed','door',2.6,8.7,3);op('u-bed','door',2.6,20.8,3);op('u-bed','door',2.6,27.9,2);op('u-c1','door',2.2,3.4,0);op('u-c2','door',2.2,3.4,0);op('u-c3','door',2.2,3.4,2);
+op('u-wet','door',2.5,1.75,2);op('u-wet','door',2.4,9.7,2);op('u-st','door',2.8,2,3);op('u-st','door',2.2,17.8,2);
+// stairs up from the main floor
+{const st=I.find(i=>i.k==='Stairs'&&i.d>6),[u,v]=uv(st.x,st.y);a('Stair opening','Stairs down',u,v,4,12.2,.1,90)}
+// left, center and front right bedrooms
+a('Queen bed','Queen bed',4.5,8.7,5,6.7,2,90);for(const v of[5.4,12])a('Side table','Night table',1.7,v,1.1,1.1,1.9);a('Dresser','Dresser',5.5,3.3,4.5,1.6,2.7,180);
+a('Twin bed','Twin bed',16.35,9.9,3.2,6.3,2,90);a('Side table','Night table',13.8,7.5,1.1,1.1,1.9);a('Desk','Desk',17.15,3.8,5,2.4,2.5,180);a('Chair','Chair',17.15,5.6,1.5,1.5,2.8,0);a('Bookcase','Books',13.65,4.2,2.6,1,5,90);
+a('Queen bed','Queen bed',34,8.7,5,6.7,2,270);for(const v of[5.5,11.9])a('Side table','Night table',36.8,v,1.1,1.1,1.9);a('Dresser','Dresser',32.55,3.3,4.5,1.6,2.7,180);
+// bath over bath, laundry beside it
+a('Vanity','Vanity',36.6,14.85,2.5,1.8,2.8,270);a('Toilet','Toilet',36.25,17.25,1.6,2.4,2.5,270);a('Bathtub','Bathtub',34.95,19.65,5,2.6,1.8,180);a('Washer','Washer and dryer',36.2,22.7,2.3,2.5,5.5,270);
+// kitchen on the stair wall, sink nearest the bath
+a('Counter','Counter',22.5,25.65,1.2,2.1,3);a('Range','Range',24.35,25.6,2.5,2.2,3);a('Counter','Counter',28.25,25.65,5.3,2.1,3);a('Kitchen sink','Kitchen sink',28.4,25.65,2.75,2,3.05);a('Fridge','Fridge',29.85,18.9,2.8,2.5,5.6,270);a('Island','Island',23.9,20.2,4,2.6,3,180);for(const u of[22.9,24.9])a('Stool','Stool',u,18.1,1.2,1.2,2.4);
+// eating and living
+a('Dining table','Dining table',15.8,18.7,5,3,2.5);for(const u of[14.5,17.1])for(const[v,t]of[[16.8,180],[20.6,0]])a('Chair','Chair',u,v,1.5,1.5,2.8,t);
+a('Rug','Rug',6,25,8,7,.05,90);a('Media cabinet','Media cabinet',1.7,25,5.5,1.3,2,90);a('Coffee table','Coffee table',6.2,25,4,2,1.4,90);a('Sofa','Sofa',9.8,25,7,3,2.7,270);a('Armchair','Armchair',6.2,29.4,2.8,2.8,2.7,0);
+a('Bookcase','Books',17.1,29.3,3.2,1.1,7,270);a('Floor lamp','Floor lamp',11.2,29.6,1.3,1.3,5.4);a('Plant','Plant',2,30.4,1.5,1.5,4.6);
+return{n:'Upper',walls:W,ops:O,items:J,names:[[6,11.6,'Left bedroom'],[19,11.9,'Center bedroom'],[30.3,11.9,'Front right bedroom'],[33.2,16.8,'Bath'],[33.4,24.6,'Laundry'],[7,16.5,'Living and kitchen'],[25.8,27.6,'Stairs'],[35.9,29.3,'Closet'],[11.7,4.6,'Closet'],[23.8,4.6,'Closet'],[26.3,4.6,'Closet']].map(([u,v,name])=>({p:at(u,v),name,at:1}))}};
+// fill the upstairs in on saved plans only if it is still the bare shell
+const fillUpper=p=>{if(p.uf)return p;p.uf=1;const f=p.floors[1];if(f&&f.n==='Upper'&&f.walls.length===4&&!f.ops.length&&!f.items.length&&f.names.length<2&&f.walls.every((w,i)=>[0,1].every(k=>Math.abs(w.a[k]-barnC[i][k])<.01)))p.floors[1]=upper();return p};
+window.ROOMS={fillUpper,detail,cafeSig,uv,machines,noStove,ranchSig,openKitchen,oneDoor,solar:{x:at(23.5,9.6)[0],y:at(23.5,9.6)[1],rot:r3(ROT)},swapCafe,fillRanch,barnOut,ranchOut,barnC,ranchC,floors:()=>JSON.parse(JSON.stringify([
 {n:'Main',walls,ops,items:I,names:[...RN,nm(860,640,'Living, dining, kitchen'),nm(1250,640,'Bathroom'),nm(1230,850,'Utility'),nm(1290,310,'Closet')]},
-{n:'Upper',walls:loop(barnC,'w'),ops:[],items:[],names:[{p:at(19,17),name:'Barn apartment'}]},{n:'Basement',walls:[],ops:[],items:[],names:[]}]))};
+upper(),{n:'Basement',walls:[],ops:[],items:[],names:[]}]))};
 }
